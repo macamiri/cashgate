@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%274%27 fill=%27%230f5a43%27/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cashgate write-up</title>
+<meta name="description" content="How cashgate decides when an automatic split rule may act on a cash forecast without asking the owner: data checks with receipts, a delayed feedback quantile tracker, and Learn then Test over businesses.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;800&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<link rel="stylesheet" href="css/site.css">
+<style>
+  article { max-width: 720px; margin: 0 auto; padding: 64px 16px 96px; }
+  article p, article li { font: 400 19px/1.65 "Newsreader", Georgia, serif; }
+  article h1 { font-size: clamp(32px, 5vw, 46px); line-height: 1.08; letter-spacing: -0.03em; font-weight: 600; margin: 16px 0 24px; }
+  article h2 { font-size: 26px; letter-spacing: -0.02em; font-weight: 600; margin: 56px 0 12px; }
+  article h3 { font-size: 18px; font-weight: 600; margin: 32px 0 8px; }
+  .meta { font: 13px var(--mono); color: var(--muted); }
+  .tldr { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 22px; margin: 28px 0; }
+  .tldr p { margin: 0; font-size: 17px; }
+  .tldr .eyebrow { margin-bottom: 8px; }
+  .katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 0; }
+  .stmt { border-left: 3px solid var(--green); padding: 4px 0 4px 18px; margin: 20px 0; }
+  .stmt p { margin: 6px 0; }
+  .stmt .tag { font: 500 12px var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--green); }
+  .plain { color: var(--muted); }
+  article table { margin: 20px 0; font-size: 14px; }
+  .cap { font-size: 14px; color: var(--muted); margin-top: -8px; }
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 24px 0; }
+  .flow div { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px; font: 13px/1.4 var(--sans); }
+  .flow b { display: block; font: 500 11px var(--mono); color: var(--green); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 4px; }
+  .end { font-size: 21px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 18px 0; margin: 28px 0; }
+  ol.refs li { font-size: 15px; }
+  @media (max-width: 640px) { .flow { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html">cashgate</a>
+    <nav class="links">
+      <a href="index.html#gate">Demo</a>
+      <a href="owner.html">For owners</a>
+      <a href="https://github.com/macamiri/cashgate/blob/main/docs/proofs.md">Proofs</a>
+      <a href="https://github.com/macamiri/cashgate">Code</a>
+    </nav>
+  </div>
+</header>
+
+<article>
+  <div class="eyebrow">Write-up · simulated businesses</div>
+  <h1>When can a bank rule act on a forecast without asking?</h1>
+  <div class="meta">Mac Amiri · every number below is filled in from the reports that <code>make all</code> regenerates</div>
+
+  <div class="tldr">
+    <div class="eyebrow">TL;DR</div>
+    <p>Automatic split rules move a fixed share of every deposit out of the account that pays the bills. When payroll lands after a large split, it can be declined. We built a guard that lets the rule hold back on its own when the ledger passes seven SQL checks and a 14 day forecast clears a threshold certified on the harm rate; the forecast carries an online correction for feedback that arrives late. On 2,000 held out simulated businesses, declined scheduled payments fell from 2.93 to 0.07 per business per year, and on average 90% of each split still went out on time. Most of that comes from the certified threshold: a plain point forecast behind the same gates does about as well on this population, and the simulated paths earn their keep only on a shifted one. All of it is simulated. The held out businesses, 2,000 of them, put the 95% upper bound on harm at 0.25% counting an earlier look at part of the pool, under the 0.5% limit. If the owner's monthly draw takes held money, a guard that counts held money only until the draw still certifies at 0.5%, at a cost: 76% of each split goes out on time instead of 90%, and the owner is asked on 21% of nights instead of 7%; a second certification on 600 fresh businesses confirms it.</p>
+  </div>
+
+  <p>Many small business owners run their cash on percentages. Each deposit is split by rule into accounts for tax, profit and owner pay, and the rest stays in the operating account that pays the bills. Relay's version is the Split incoming deposits rule, which moves its percentages the moment each deposit lands. The rule has no idea what is due next week. On an account that cannot go negative, a payment larger than the balance is declined. One practitioner guide lists borrowing from the tax account to cover the gap as the first mistake to avoid.</p>
+
+  <p>Relay, a business banking platform, already projects this. It warns owners 14 days ahead when it projects that a Gusto payroll will not clear, using the balance, recent transaction patterns and scheduled payments. It offers three fixes for the owner to choose from.</p>
+
+  <p>For Gusto payroll, Relay already lets one protection act on its own. A payroll set-aside takes a share of each deposit before the owner's rules run, until a Payroll account reaches a target based on recent payrolls, and while it is short the owner's other rules may receive less. That covers one kind of bill with a target set from the past. This project asks the general version: any scheduled payment (rent, vendors, payroll from any provider), an amount set by the 14 day projection, and a stated bound on the harm. It models a Split incoming deposits rule on the account that pays the bills. Profit First rules, which cap an Income account and allocate the excess (operating expenses included), need a different action and are out of scope, as are rules on the Instant frequency. A maximum balance rule on the bill account matters directly, because it would sweep held money: the main result assumes such a rule, like the simulated owner draw, counts held money as owed and leaves it in place, and the owner draw check below gives the cost when it does not.</p>
+
+  <p>The question here is this. <em>When is a cash forecast trustworthy enough that the split rule may act on it by itself, with no person checking first?</em></p>
+
+  <p>We want to state the guarantee such a system should carry, with its assumptions in the open. And we want to build the system, test it on a population where the truth is known, and show where it stops working. Statements and proofs of the new results are in <a href="https://github.com/macamiri/cashgate/blob/main/docs/proofs.md">docs/proofs.md</a>; the risk control theorem is cited from its paper.</p>
+
+  <h2>What do we need to know?</h2>
+
+  <p>A night's decision is small. In the simulation the split runs at 02:00 on the previous day's deposits; on Relay it runs as each deposit lands, so a production guard would choose its route each night and apply it to every deposit the next day. Either way, the rule is about to move a share. The guard can let it all through, let half through, or hold it all. Held money is owed to the target accounts and is paid out later, when the forecast allows. The guard never moves money out of the business and never starts a payment. When nothing is safe, it holds and asks the owner.</p>
+
+  <p>For that decision to be made without a person, three separate things must be true. The first and third are checked before every move; the second is kept near its target by an online correction:</p>
+
+  <div class="flow">
+    <div><b>G1 data</b> The ledger the forecast reads is complete and up to date.</div>
+    <div><b>G2 forecast</b> Over time, the lower bound misses about as often as it claims.</div>
+    <div><b>G3 risk</b> With 90% confidence, the threshold keeps the expected harm rate of a business from the certified population under a limit.</div>
+    <div><b>Route</b> Let through, half, hold, or hold and ask.</div>
+  </div>
+
+  <p>These are strong assumptions to lean on, and the sections below test each one.</p>
+
+  <h2>Trusting the ledger</h2>
+
+  <p>Every forecast starts from the business's own ledger. If an import ran twice, the balance looks larger than it is, and any forecast built on it is optimistic in exactly the direction that causes harm. So before anything else, seven checks run as plain SQL against the ledger: opening balance plus postings equals closing balance to the cent, every feed synced within its expected lag, every expected recurring bill present (a missing payroll counts as a failure), no duplicate imports, no stale pending items, bank and accounting records in agreement, and amounts with plausible signs and units.</p>
+
+  <p>Each run writes a receipt: a SHA-256 digest over a fingerprint of every table read, the exact SQL that ran and every violation found. The same SQL files run in Python and in DuckDB compiled to WebAssembly, the engine a bank can give each business inside its browser. In 19 of 19 test cases, both engines produce byte identical receipts.</p>
+
+  <p>How do we know the checks work? We wrote 15 fault injectors, each one a SQL transaction that corrupts a clean ledger at three severities. Each fault was written with the check meant to catch it in mind and injected once into every ledger, so the rate below measures recall on known fault types; how often each fault occurs in real ledgers is unknown. Of 60 simulated businesses, 1 (2%) already failed the gate on their clean ledger (1 on C3, the completeness check) and are set aside; the fault report lists each one with its first violation. An earlier version flagged every business whose payroll had been declined for several days, because the missing payment looked like missing data. The ledger now records declined attempts the way a bank feed shows them, and the completeness check counts a declined bill as present. On the other 59, the gate closed on 97.2% of faulty ledgers, and four kinds of legitimate change (a large invoice, a new vendor, a bill two days late, a pending item from today) never closed the gate on any of the 59 ledgers, which bounds each one's false alarm rate at about 5% with 95% confidence.</p>
+
+  <p>The harness also plants a check that always passes and requires the test suite to call it broken. It does: the planted check stops 0% of faults. Two further faults were written to slip past the checks on purpose. Errors that cancel out on the same day are caught 51% to 98% of the time depending on size, and a wrong merchant name is never caught. Both are listed as blind spots, along with one more: a feed that is one day stale sits exactly at its 26 hour allowance and passes.</p>
+
+  <p>One more check is learned. The forecast fits each customer's time to pay from the payments credited to that customer, so an invoice payment credited to the wrong customer quietly bends those curves, and the balance checks cannot see it because every amount is still right. Check C8 fits, inside the ledger and in SQL, a naive Bayes model of each customer's payment sizes, and flags a payment that fits another customer much better than the one named. Its threshold is the split conformal quantile of the largest score on 200 clean ledgers from a separate seed: on average over that calibration draw, at most 2% of clean ledgers from the same population trip it at a single check. Run nightly on a growing ledger the chance of a trip over a year is higher, which is one reason C8 is advisory: it flags the label on the receipt and keeps it out of the customer curves, and it never pauses the owner's money. It flags 42% of single swapped payments and 71% when ten are swapped, and it flags 10% of legitimate one off large invoices.</p>
+
+  <h2>A forecast of the lowest balance</h2>
+
+  <p>The quantity that matters is the lowest point the bill account reaches over the next two weeks, measured from the owner's floor. For a route \(r\) (the share of tonight's split let through), with balance \(B\), floor \(F\) and typical daily spending \(\bar s\),</p>
+
+  \[ M_H(r) \;=\; \frac{1}{\bar s}\,\min_{0 \le h < H}\big(B_{d+h}(r) - F\big), \qquad H = 14. \]
+
+  <p>Measuring in days of spending makes a threshold mean the same thing for a café and a contractor. Later splits inside the window are assumed to run at their full share, which is the cautious choice.</p>
+
+  <p>The forecast simulates 200 paths of the next 14 days from information available at 02:00. Card deposits follow a same weekday mean scaled by a 7 day block bootstrap of recent ratios, which keeps weekly patterns intact. Each open invoice is paid on a day drawn from its customer's Kaplan Meier time to pay curve, conditioned on the invoice's current age and shrunk toward the pooled curve when the customer has little history. Bills are detected from past payments by median cadence and amount, and card spending is block bootstrapped.</p>
+
+  <p>We backtested the forecast on 80 businesses per population (19,200 decisions each). The point forecast (every random part replaced by its mean) misses below its own value 54% of the time, about what a central estimate should do, so it carries no safety margin at all. The raw 10% quantile of the simulated paths misses 15.1% of the time against a 10% target, and 21.6% on a shifted population with heavier tails. The tails are too thin, and the next step corrects them.</p>
+
+  <h2>Keeping the bound honest when feedback is late</h2>
+
+  <p>The guard uses a lower bound on the margin: the 10% quantile of the simulated paths minus an online correction \(q_t\),</p>
+
+  \[ L_t(r) \;=\; \widehat Q_{\tau}\big(M_t^{(1)}(r), \dots, M_t^{(P)}(r)\big) - q_t, \qquad \tau = 0.1 . \]
+
+  <p>After each outcome, the correction moves up when the bound was missed and down when it held. This is the quantile tracker of Angelopoulos, Candès and Tibshirani (2023), the additive form of adaptive conformal inference (Gibbs and Candès, 2021). The published guarantees assume the outcome is seen right after the decision. Here it is seen only after the 14 day window closes, so the update uses the miss from \(D = 14\) decisions ago:</p>
+
+  \[ q_{t+1} \;=\; q_t + \eta\,\big(\mathrm{err}_{t-D} - \tau\big), \qquad \mathrm{err}_s = \mathbf 1\{Y_s < L_s\}, \qquad \eta = 0.1. \]
+
+  <div class="stmt">
+    <div class="tag">Proposition 2 (delayed quantile tracking)</div>
+    <p>Start from \(q_1 = 0\). If every score \(\widehat Q_\tau-Y_t\) lies in \([-b, b]\), then for any sequence of outcomes, chosen by an adversary if you like, and every \(T \ge 1\),</p>
+    \[ \Big|\, \frac1T \sum_{s=1}^{T} \mathrm{err}_s - \tau \Big| \;\le\; \frac{b + (D+1)\,\eta}{\eta\, T}. \]
+    <p class="plain">In plain terms: provided the scores are bounded, the long run miss rate converges to \(\tau\) whatever the data does. Over a single business year the bound is vacuous: with \(\eta = 0.1\), \(D = 14\) and about 240 decisions it exceeds \(\tau\) itself once \(b\) is a day of spending or more. So the measured miss rate below is what we rely on in practice, and the proposition says only that the method cannot drift away in the long run. The delay costs \(D/T\) relative to the immediate feedback version.</p>
+  </div>
+
+  <p>The proof bounds how far \(q_t\) can drift, using the fact that a correction above every possible score forces that decision's miss indicator to zero, then unrolls the recursion. The same argument gives a delayed version of the original adaptive conformal inference bound (Proposition 1 in the proofs). Unit tests drive both updates with adversarial sequences at delays of 0, 1 and 14 and assert the bounds hold.</p>
+
+  <p>We started with the original version, which moves the quantile level, and left it for a practical reason. When an outcome falls below every simulated path, that version can only lower its level, and once the level passes zero the bound is minus infinity, so every route fails and the guard can only ask. The additive form never hits that wall.</p>
+
+  <p>With the tracker, the miss rate is 11.6% on the original population (10.0% to 13.3% across businesses, 10th to 90th percentile) and 13.5% on the shifted one, against the 10% target. The level based version we dropped did slightly better on average (11.0% and 11.1%), and we gave that up to avoid nights with no usable bound. The guarantee covers only the sequence the tracker is fed: the let through route on the plain rule's path. The same correction is applied to the other two routes and, in the policy simulation, to the guarded path, whose forecasts are shifted copies of the reference ones. That transfer is an approximation without a guarantee.</p>
+
+  <p>The guarantee is about the long run average and says nothing about any single night. The next gate does not either: it bounds the expected harm rate across businesses, a statement about the population.</p>
+
+  <h2>Choosing a threshold with a certificate</h2>
+
+  <p>The decision rule is simple. Take the first route, in the order let through, half, hold, whose bound clears a threshold \(\lambda\):</p>
+
+  \[ r^\star \;=\; \text{first } r \in (1, \tfrac12, 0) \text{ with } L_t(r) \ge \lambda, \quad \text{otherwise hold and ask.} \]
+
+  <p>A higher \(\lambda\) is more cautious. How high is high enough? We pick it with Learn then Test (Angelopoulos, Bates, Candès, Jordan and Lei, 2021), across businesses. Each calibration business \(i\) gets a loss \(\ell_i(\lambda) \in [0,1]\): among the nights on which the guard moved money on its own, the share where that move was harmful. Nights it paused or asked are left out of the denominator, so caution bought by asking cannot dilute the measured risk; asking is reported as a cost. A business with no autonomous moves would score zero; none had zero at the selected threshold. For each threshold on a grid fixed in advance, from most to least cautious, we test the null hypothesis that its population risk exceeds the limit,</p>
+
+  \[ H_j:\; R(\lambda_j) = \mathbb E\,[\ell(\lambda_j)] > \alpha , \]
+
+  <p>with the Hoeffding Bentkus p value,</p>
+
+  \[ p_j = \min\Big( e^{-n\,h_1(\widehat R_j \wedge \alpha,\ \alpha)},\ \ e\;\mathbb P\big(\mathrm{Bin}(n,\alpha) \le \lceil n \widehat R_j \rceil\big) \Big), \quad h_1(a,b) = a\log\tfrac ab + (1-a)\log\tfrac{1-a}{1-b}. \]
+
+  <p>Walking down the grid, we certify thresholds while \(p_j \le \delta\) and stop at the first failure. This fixed sequence procedure controls the family wise error rate, which gives the guarantee:</p>
+
+  <div class="stmt">
+    <div class="tag">Theorem (Learn then Test, Theorem 1 of Angelopoulos et al. 2021)</div>
+    <p>If the calibration businesses are independent draws from the population, then</p>
+    \[ \mathbb P\Big( \sup_{\lambda \in \widehat\Lambda} R(\lambda) \le \alpha \Big) \;\ge\; 1 - \delta , \]
+    <p class="plain">where \(\widehat\Lambda\) is the certified set. In plain terms: with probability at least 90% over the draw of calibration businesses, every certified threshold keeps the expected harm rate of a newly drawn business from the same population under the limit. We use \(n = 600\), \(\alpha\) = 0.5% and \(\delta = 0.1\), and pick the certified threshold that sends the most money on time.</p>
+  </div>
+
+  <p>The limit is tight for this sample size. At \(\alpha\) = 0.5% and \(n = 600\), a threshold certifies only if its calibration harm rate is below 0.031%. The selected threshold, \(\hat\lambda = -2.0\) days of spending, had 0.024%, with \(p = 0.089\) against \(\delta = 0.1\). The 0.5% limit was fixed before certifying. Results at 1% and 2% are shown for context only; each holds at 90% on its own, and all three together hold with lower probability.</p>
+
+  <h3>What counts as harm</h3>
+
+  <p>Fix a night on which the guard moved money, and let \(t\) be the first day in the next 14 on which a scheduled payment (payroll, rent or a vendor bill) was declined. The night is harmful if, with this night moving nothing and the guard's outputs on every later night held as recorded, no scheduled payment is declined on day \(t\). The rule engine applies its own caps, debit order, borrow-backs and owner draw in both runs. Declined card purchases are left out of the harm definition.</p>
+
+  <p>Under the three conditions above, this counterfactual is a fixed function of the logged flows, the state at the start of the night and the recorded outputs. The code computes it exactly for every decision at every threshold, by replaying the engine from a saved copy of that night's state, so the label is the definition itself. Two tests check it: replaying with nothing changed reproduces the actual run exactly, and on a sample of decisions the label matches a separate replay of the whole year from day 0, which checks that the saved state is complete. The definition judges one night at a time. If two moves together caused a decline that neither causes alone, both nights are labelled harmless, so the certificate does not bound harm from several small moves taken together.</p>
+
+  <h2>Results</h2>
+
+  <p>The simulator draws businesses calibrated to published figures: a median cash buffer of 27 days across all businesses, which the simulator uses outside restaurants, and 16 for restaurants (JPMorgan Chase Institute, 2016, using 2015 data), and late invoice rates from the QuickBooks 2026 survey. The same institute's latest figure is lower: a median of 17.6 days across 2.1 million Chase business customers in 2025 (JPMorgan Chase Institute, 2026). Thinner buffers would make declines under the plain rule more common than simulated here. A second population adds heavier tails, revenue shocks, more invoicing and lumpier vendor bills. We certify on 600 businesses and report on 2,000 fresh ones from the same population and 300 from the shifted one, each scored over 351 days of its second year. "Per year" in the tables means those 351 days. The simulated bills recur on exact 14 and 30 day cadences and the owner draws on a fixed day, and the forecast is built to detect both; the shifted population keeps that structure. Real ledgers with irregular bills, changed payroll or holidays would be harder. The plain rule has no payroll set-aside, so for a Gusto business that uses one, payroll declines under the plain rule would already be lower.</p>
+
+  <table>
+    <thead><tr><th></th><th class="n">plain rule</th><th class="n">cashgate</th><th class="n">plain, shifted</th><th class="n">cashgate, shifted</th></tr></thead>
+    <tbody>
+      <tr><td>harm rate, average over businesses</td><td class="n">2.23%</td><td class="n">0.02%</td><td class="n">5.79%</td><td class="n">0.70%</td></tr>
+      <tr><td>95% upper bound</td><td class="n"></td><td class="n">0.21%</td><td class="n"></td><td class="n">2.60%</td></tr>
+      <tr><td>declined scheduled payments per business per year</td><td class="n">2.93</td><td class="n">0.07</td><td class="n">18.96</td><td class="n">2.76</td></tr>
+      <tr><td>businesses with any decline</td><td class="n">32%</td><td class="n">3%</td><td class="n">72%</td><td class="n">37%</td></tr>
+      <tr><td>share of each split sent on time</td><td class="n">100%</td><td class="n">90%</td><td class="n">100%</td><td class="n">69%</td></tr>
+      <tr><td>nights the owner is asked</td><td class="n">0%</td><td class="n">7.1%</td><td class="n">0%</td><td class="n">25.7%</td></tr>
+      <tr><td>held money owed, days of spending</td><td class="n">0</td><td class="n">0.9</td><td class="n">0</td><td class="n">6.4</td></tr>
+    </tbody>
+  </table>
+  <p class="cap">Table 1. Harm limit 0.5%, certified threshold \(\hat\lambda = -2.0\) days of spending. Upper bounds are Hoeffding Bentkus at 95%. Declines count every attempt, so a payment retried the next day counts twice.</p>
+
+  <p>The held out upper bound, 0.21%, sits below the 0.5% limit. It is not the first look at that pool: an earlier version of this study scored its first 400 businesses under an earlier harm label, with a bound above the limit, and we then enlarged the pool to 2,000, a size fixed before this run so that the bound could clear the limit if the held out harm rate was at most about 0.18%. Counting both looks, the Bonferroni bound at 97.5% is 0.25%, and the 1,600 businesses never looked at before give a harm rate of 0.015% with a 95% upper bound of 0.24%. It is a check on the certificate, separate from the theorem, whose one assumption (independent businesses from one population) holds by construction in the simulator. The selected threshold's calibration harm rate sits far below the limit, but harm rises steeply just past it, which also explains the fragility under shift. The certification code itself is tested in a toy world with a known risk curve, at 2% and 5% limits, where we repeated calibration many times. At a 2% limit the certified threshold exceeded the true limit in 0 of 1,000 draws and let through 78% of splits, against 84% for an oracle that knows the curve. The naive rule (take the most permissive threshold whose sample risk is under the limit) exceeded it in 25.9% of draws.</p>
+
+  <p>Two checks probe where the result comes from (reports/sensitivity.md). First, the forecast. A point forecast, with every random part replaced by its mean and no online correction, behind the same gates and certified the same way (\(\hat\lambda = -0.5\)), gives 0.06 declines per business per year, sends 90% on time and asks on 6.6% of nights on the held out businesses, nearly the same as the full forecast. Its weakness shows under shift: 3.53 declines against 2.76, and a harm rate of 0.89% against 0.70%. On the certified population, most of the gain comes from certifying a threshold at all. Second, the owner draw. On day 15 of each simulated month the owner draws operating cash above a buffer. In the main run the draw leaves money the guard holds alone, as if the guard also gated the owner's draw rule. A real owner who pays themselves by hand could take held money, so we also ran that case, with a guard whose forecast counts money held on earlier nights only until the next draw. A threshold still certifies, at 2.5 days of spending against -2.0. Held out, declines fall from 2.93 to 0.38 per business per year with a harm rate of 0.01% (95% upper bound 0.18%), but only 76% of each split goes out on time and the owner is asked on 21% of nights (3.01 declines on the shifted population). This guard was designed after the first version certified nothing on the same 600 calibration businesses, so we certified it again on 600 fresh ones: the threshold there is 2.0, with a held out harm rate of 0.01% (95% upper bound 0.20%) and 77% sent on time, and 2.5 is also certified there. Under this engine the plain rule's harm rate is 1.82% held out (5.29% shifted); its declines do not change. Keeping the shipped threshold (-2.0) without certifying again would give 0.82 declines and a harm rate of 0.29%. Each certified threshold keeps its guarantee; what the draw costs is share sent on time and asks to the owner.</p>
+
+  <p>The cost of safety shows up in two rows. On average 10% of each split is held for a while, and the owner is asked on 7.1% of the nights a split runs, about 18 times a year on average. The asks are concentrated: the median business was asked 7 times, and one in ten more than 53. That share includes nights paused by the simulated data faults, which are injected on an assumed 2% of nights. On the shifted population both costs rise: the guard gets more cautious when its forecast is less sure.</p>
+
+  <p>One ablation isolates the data gate. In the policy simulation, G1 is modelled as a stand in: on 2% of nights the ledger carries a duplicated deposit, and the gate catches it with a fixed probability of 97.7%, the fault suite's overall recall when the simulation was set up; duplicate imports alone are caught every time, so this is conservative. Its false alarms on clean ledgers are not modelled, so the ask rate above leaves them out. With the gate switched off, so the guard trusts the inflated balance, declines rise from 0.07 to 0.20 per business per year. The size of that gap follows the assumed fault rate.</p>
+
+  <h2>A learned forecaster behind the same gates</h2>
+
+  <p>The simulation sees one business at a time. A provider sees thousands, so a model trained across businesses should help most where one business's history is thin. We fitted a gradient boosted quantile regression (\(\tau = 0.1\)) on 320 of 400 businesses of their own, never used for calibration or testing, holding out the other 80 to check it, to predict the lowest balance under the let through route. Its inputs are known at 02:00: the margin now, bills detected in the window, open invoices by age, recent card flows and their volatility, the business's industry and buffer, and the simulation's own quantiles. The other two routes follow exactly, because holding back money shifts every later balance by the amount held.</p>
+
+  <p>The point of putting it behind the gates is that the guarantees do not depend on it. The tracker corrects whatever bound it is given, and Learn then Test certifies whatever policy results, so a better model shows up as a lower cost of safety and a worse one as a higher cost, with the certificate recomputed either way. We fixed the criterion before certifying it: on the held out businesses at the 0.5% limit, does the learned forecaster send more of each split on time, or ask the owner less, with harm still within the limit?</p>
+
+  <table>
+    <thead><tr><th></th><th class="n">simulation</th><th class="n">learned</th></tr></thead>
+    <tbody>
+      <tr><td>raw 10% quantile, miss rate on the 80 businesses held out from training (a different pool from the calibration study above, so the simulation figure differs)</td><td class="n">17.0%</td><td class="n">12.1%</td></tr>
+      <tr><td>pinball loss (lower is better)</td><td class="n">0.181</td><td class="n">0.200</td></tr>
+      <tr><td>certified threshold, days of spending</td><td class="n">-2.0</td><td class="n">-2.0</td></tr>
+      <tr><td>harm rate, average over held out businesses</td><td class="n">0.02%</td><td class="n">0.02%</td></tr>
+      <tr><td>share of each split sent on time</td><td class="n">90%</td><td class="n">90%</td></tr>
+      <tr><td>nights the owner is asked</td><td class="n">7.1%</td><td class="n">6.7%</td></tr>
+      <tr><td>declined scheduled payments per business per year</td><td class="n">0.07</td><td class="n">0.07</td></tr>
+      <tr><td>same, shifted population</td><td class="n">2.76</td><td class="n">2.71</td></tr>
+    </tbody>
+  </table>
+  <p class="cap">Table 2. Same calibration, test and shifted businesses, same tracker and same certification for both forecasters. The learned forecaster's held out 95% upper bound on harm is 0.21%, also below the limit. Paired differences in declines and harm are not distinguishable from zero (97.5% intervals in reports/learned_vs_sim.json).</p>
+
+  <p>The criterion is met, by a small margin. Its held out harm rate is 0.02%, within the 0.5% limit. Paired over the same held out businesses, it asks the owner on 0.39 percentage points fewer nights (-0.45 to -0.34) and sends 0.20 points more of each split on time (+0.16 to +0.24). That is about 1.0 fewer interruptions per business per year. On the shifted population the reduction is larger, 0.91 points or about 2.3 per business per year. Before correction the learned bound misses closer to its target, yet its pinball loss is higher, so on the proper score it is the weaker raw forecast; behind the tracker the difference that remains is the small gain above. We fixed the criterion before certifying the learned model; we chose the paired intervals used to judge it after seeing the point estimates, so read them with that in mind. Two outcomes are judged, so each interval is 97.5% (Bonferroni), and all of them are conditional on the one calibration draw behind each certified threshold.</p>
+
+  <h2>Questioning the assumptions: the population</h2>
+
+  <p>The certificate is about a population, and here the population is a simulator. That is the single largest limitation of this work. The numbers above show the procedure behaves as the theory says on a population where we know the truth. They do not measure harm at any real bank, and we do not present them as if they did.</p>
+
+  <p>A provider could close that gap without moving any customer's money. Under the three conditions below, deposits and bills do not depend on the guard, so the guard's whole policy at any threshold can be replayed from logged flows, and so can each night's counterfactual. Running the guard silently in shadow mode records those flows on the provider's own businesses, and the threshold can be certified there before anything is switched on. Invoice reminders are different. A reminder changes when customers pay, so its effect cannot be read from logs and would need a randomized test. That asymmetry is why only internal transfers are in scope for autonomy here. Shadow logs already contain owners' reactions to the bank's existing warnings and to their own balances. The replay takes those as given, which is right for certifying the guard against today's behaviour, but it cannot show how owners would react to the guard itself.</p>
+
+  <h2>Questioning the assumptions: the owner and the world react</h2>
+
+  <p>The replay assumes deposits and bills do not respond to the guard, that the owner does not either, and that the rule engine is known. An owner who sees money held might move it themselves, or stop watching the account. Those reactions change the counterfactual, and no log of the guard alone identifies them. A staged rollout handles this: first shadow mode, then suggestions the owner approves, then bounded autonomy randomized by business, with declines, reversals and support contacts as guardrail metrics.</p>
+
+  <p>Holding money has its own cost, which the harm definition does not count. The amount owed averaged 0.9 days of spending on the original population and 6.4 on the shifted one, and money owed to the tax account near a tax date is a risk in its own right. Holding the owner pay share can strain the owner's personal finances, which the harm definition does not count either. A production version would protect the tax share by default, cap the amount owed and the days it may stay owed.</p>
+
+  <h2>Questioning the assumptions: what happens after deployment</h2>
+
+  <p>Populations drift. On the shifted population the measured harm rate was 0.70% at the 0.5% limit and 1.08% at a 1% limit. Neither is covered by the certificate, and the first sits above its limit. So the system needs a way to notice.</p>
+
+  <p>Harm labels become known 14 days later, and the labels of one business's nights cluster: every harmful night before a declined payment points to the same decline. A test fed night by night therefore loses its false alarm guarantee. In a synthetic check with harm just under the limit on average, such a test alarmed in about a third of runs against a nominal 5%. So the monitor takes one outcome per business. Before any data, each business is assigned by its index to one of 11 periods of 30 days, and its outcome \(X_i \in [0,1]\) is its share of harmful moves in that period, revealed 14 days after the period ends. For bets \(\kappa_g\) on a fixed grid of \(G\) values,</p>
+
+  \[ K_t = \frac1G \sum_{g=1}^{G} \prod_{i \le t} \big(1 + \kappa_g (X_i - \alpha)\big), \qquad 0 < \kappa_g < \frac{1}{\alpha}, \qquad \text{alarm when } K_t \ge 1/\delta_{\mathrm{mon}} . \]
+
+  <p>Businesses are independent, so given the outcomes already seen, each outcome has the population mean for its period. The quantity tested, each period's average harm share, is a harm rate in its own right but a different average from the certified yearly rate; on the shifted population the two were 1.10% and 0.70%. If that mean is at most \(\alpha\) in every period, each factor has conditional mean at most one, \(K_t\) is a nonnegative supermartingale, and by Ville's inequality the chance it ever crosses \(1/\delta_{\mathrm{mon}}\) is at most \(\delta_{\mathrm{mon}}\), however often it is checked (Waudby-Smith and Ramdas, 2024, Section 4; proofs, Section 4). In the same synthetic check, fed one outcome per business in 11 batches, it alarmed in under 1% of runs. Each business gives one outcome a year, and year \(y\) runs a fresh test at level \(6\delta_{\mathrm{mon}}/(\pi^2 y^2)\), so the chance of any false alarm over all years stays at most \(\delta_{\mathrm{mon}} = 0.05\). The simulated year is year 1, at level 0.030. We run it on the shipped configuration, \(\alpha\) = 0.5%.</p>
+
+  <p>On the shifted population (300 businesses, a per business harm rate of 0.70%, 1.4 times the limit, and a mean period outcome of 1.10%, 2.2 times) the monitor did not fire within the year. On the original population (the first 400 held out businesses) it did not fire within the year. A valid test costs data: one outcome per business per year. To see how detection grows with the fleet, we resampled the shifted fleet's per business outcomes, rescaled so their mean period outcome is 1.5 times the limit. With 1,000 businesses on the guard the monitor fired within a year in 13% of runs, after a median of 253 days; with 10,000 it fired within a year in 95% of runs, after a median of 163 days; with 100,000 it fired within a year in 100% of runs, after a median of 43 days. At twice the limit, with 10,000 businesses it fired within a year in 100% of runs, after a median of 73 days. At the limit itself it fired in 0.5%, 1.0% and 0.0% of simulated years with 1,000, 10,000 and 100,000 businesses.</p>
+
+  <h2>What scale buys</h2>
+
+  <p>The certificate has a cost that depends on how many businesses stand behind it. Even a threshold with zero observed harm certifies only once there are enough calibration businesses: at a 0.5% limit that takes 460 businesses, and 736 for each of four segments certified separately. Above that, the harm rate a threshold may show and still certify grows toward the limit: 0.031% with 600 businesses, 0.30% with 5,000 and 0.44% with 50,000.</p>
+
+  <p>Two consequences follow. First, with our 600 calibration businesses, segment thresholds at 0.5% were infeasible by construction: the largest segment has fewer businesses than certification needs, and every segment fell back to the single threshold. At a looser 2% limit, run as an exploratory check after the fact, two segments did certify, and the guard moved caution toward the thin buffer businesses: declines fell from 0.28 to 0.09 per business per year while the share sent on time went from 91% to 89%. That segmented policy is still worse on both counts than the single threshold at 0.5% (0.07 declines, 90% on time), so the run shows only that segment thresholds can be certified. The buffer cut between segments is the calibration median, so the segments are themselves set by the sample.</p>
+
+  <p>Second, if a provider saw the same harm curve across more businesses, a less cautious threshold would certify. In this simulation the gain is modest, because harm rises steeply just past the selected threshold: the share of each split sent on time moves from 89.9% with 600 businesses to 90.5% with 5,000 and 91.1% with 50,000. The larger effect of scale is what it makes possible at all: thresholds per segment, and tighter limits.</p>
+
+  <h2>Can the rule act on its own?</h2>
+
+  <p>In principle, yes, for internal transfers that stay inside the owner's own accounts, under conditions we can write down and check: the data passes its checks, the forecast's misses track their target, and the threshold is certified on businesses like the one in front of it. In simulation the machinery does what the theory promises. It fails closed on the fault types its checks target, and it fails open on the listed blind spots and under a population shift the certificate does not cover.</p>
+
+  <p>Three things remain hard. First, the certificate needs real businesses, which only shadow mode at a provider can supply. Second, owner reactions are unmodelled and need a randomized rollout to measure. Third, the checks have known blind spots, and a wrong merchant name is invisible to them.</p>
+
+  <p class="end">In production we would run the guard silently for a quarter, certify on the logs, ship it as a suggestion the owner approves, and grant autonomy one cohort at a time with the monitor on.</p>
+
+  <h2>References</h2>
+  <ol class="refs">
+    <li>Gibbs, I. and Candès, E. (2021). Adaptive conformal inference under distribution shift. NeurIPS. <a href="https://arxiv.org/abs/2106.00170">arXiv:2106.00170</a></li>
+    <li>Angelopoulos, A., Candès, E. and Tibshirani, R. (2023). Conformal PID control for time series prediction. NeurIPS. <a href="https://arxiv.org/abs/2307.16895">arXiv:2307.16895</a></li>
+    <li>Angelopoulos, A., Bates, S., Candès, E., Jordan, M. and Lei, L. (2021). Learn then Test: calibrating predictive algorithms to achieve risk control. <a href="https://arxiv.org/abs/2110.01052">arXiv:2110.01052</a></li>
+    <li>Bates, S., Angelopoulos, A., Lei, L., Malik, J. and Jordan, M. (2021). Distribution free, risk controlling prediction sets. JACM. <a href="https://arxiv.org/abs/2101.02703">arXiv:2101.02703</a></li>
+    <li>Waudby-Smith, I. and Ramdas, A. (2024). Estimating means of bounded random variables by betting. JRSS B. <a href="https://arxiv.org/abs/2010.09686">arXiv:2010.09686</a></li>
+    <li>JPMorgan Chase Institute (2016). Cash is King: flows, balances, and buffer days.</li>
+    <li>JPMorgan Chase Institute (2026). <a href="https://www.jpmorganchase.com/institute/all-topics/business-growth-and-entrepreneurship/philadelphia-small-business-snapshot">Philadelphia Small Business Snapshot</a> (national median cash buffer, 2025 data).</li>
+    <li>QuickBooks (2026). Small business late payments report.</li>
+    <li>Relay help center: <a href="https://relayfi.com/hc/en-us/articles/4419129932436-Integrating-Relay-with-Gusto/">payroll shortfall warnings</a>, <a href="https://relayfi.com/hc/en-us/articles/13208655552532-Setting-up-and-managing-auto-transfer-rules/">auto-transfer rules and the payroll set-aside</a>, <a href="https://relayfi.com/hc/en-us/articles/10348581136020-What-kind-of-overdraft-protection-does-Relay-offer/">overdraft protection</a>.</li>
+    <li>Sum of All Numbers. <a href="https://www.sumofallnumbers.com/blog/profit-first-mistakes">9 Profit First mistakes keeping your business cash strapped</a>.</li>
+  </ol>
+</article>
+
+<footer>
+  <div class="wrap">
+    <span>All businesses in this write-up are simulated. An independent research project. It has no affiliation with Relay and no endorsement from it. It does not move money or give financial advice.</span>
+    <span class="mono">MIT · <a href="https://github.com/macamiri/cashgate">source</a></span>
+  </div>
+</footer>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}]})"></script>
+</body>
+</html>

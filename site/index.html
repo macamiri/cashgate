@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%274%27 fill=%27%230f5a43%27/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cashgate</title>
+<meta name="description" content="A guard for automatic split rules on small business bank accounts. Data checks, a calibrated 14 day forecast and a certified harm limit decide when a split can go through.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;800&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#">cashgate</a>
+    <nav class="links">
+      <a href="#year" class="hide-sm">One year</a>
+      <a href="#fleet" class="hide-sm">Results</a>
+      <a href="owner.html" class="hide-sm">For owners</a>
+      <a href="writeup.html">Write-up</a>
+      <a href="https://github.com/macamiri/cashgate" class="hide-sm">Code</a>
+      <a href="#gate" class="cta">Run the checks</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="hero-copy">
+    <div class="eyebrow">Research build · simulated businesses</div>
+    <h1>Hold the split. <span>When a bill is at risk.</span></h1>
+    <p class="lede">A guard for the rules that split every deposit into tax, profit and owner pay. The split goes out when the ledger passes its checks and a tested forecast says the bills are covered. Otherwise it waits, and the owner sees why.</p>
+    <div class="ctas"><a class="btn dark" href="#gate">Run the checks in your browser</a> <a class="btn outline" href="writeup.html">Read the write-up</a></div>
+  </div>
+
+  <div class="float f-phone" aria-hidden="true">
+    <div class="eyebrow" id="h-when">Banking app · 02:00</div>
+    <h4 id="h-title">We held part of tonight's split</h4>
+    <div style="color:var(--muted)" id="h-body"></div>
+    <div class="acts"><span class="k">Why?</span><span>Release now</span></div>
+  </div>
+  <div class="float f-receipt" aria-hidden="true">
+    <div class="eyebrow">Data checks · receipt</div>
+    <ul>
+      <li>Balances add up <b>✓</b></li><li>Feeds are fresh <b>✓</b></li><li>Expected bills present <b>✓</b></li>
+      <li>No duplicate imports <b>✓</b></li><li>No stale pending <b>✓</b></li><li>Bank matches accounting <b>✓</b></li><li>Signs and units sane <b>✓</b></li>
+    </ul>
+    <div class="hash" id="h-hash"></div>
+  </div>
+  <div class="float f-forecast" aria-hidden="true">
+    <div class="eyebrow">Lowest balance, next 14 days</div>
+    <svg id="h-dots" viewBox="0 0 320 96"></svg>
+  </div>
+  <div class="float f-stat" aria-hidden="true">
+    <div class="eyebrow">Declined payments per business year</div>
+    <div class="big" id="h-stat"></div>
+    <div style="color:var(--muted)" id="h-stat-cap"></div>
+  </div>
+</section>
+
+<div class="band"><div class="wrap">
+  <p class="statement">Relay already warns owners 14 days before a Gusto payroll it expects to fall short, and holds back other rules to fill a Gusto payroll account. <span>cashgate asks when a forecast is trustworthy enough for the split rule to hold back by itself, for any bill, and records each decision in a receipt.</span></p>
+  <div class="rules" id="h-rules"></div>
+</div></div>
+
+<section class="block" id="problem">
+  <div class="wrap">
+    <div class="head">
+      <div class="idx">The problem</div>
+      <div>
+        <h2>A fixed split does not know <span>rent is due on Monday.</span></h2>
+        <p>Many owners split every deposit by fixed percentages. Relay's Split incoming deposits rule moves the same share of each deposit the moment it lands, whatever is due next. When a bill lands after a large split, the bill account comes up short.</p>
+      </div>
+    </div>
+    <div class="body">
+      <div class="facts">
+        <div class="fact">
+          <h3>Short means declined</h3>
+          <p>At Relay, an account cannot go negative. A payment larger than the available balance is declined, with no overdraft or NSF fee.</p>
+          <div class="src"><a href="https://relayfi.com/hc/en-us/articles/10348581136020-What-kind-of-overdraft-protection-does-Relay-offer/">Relay help center, overdraft protection</a></div>
+        </div>
+        <div class="fact">
+          <h3>The shortfall is already projected</h3>
+          <p>Relay warns 14 days before a Gusto payroll when it projects the account will not cover the run, with three fixes for the owner to choose from. Its payroll set-aside fills a Payroll account toward a target from recent Gusto payrolls before other rules run. Both are tied to a Gusto payroll run.</p>
+          <div class="src"><a href="https://relayfi.com/hc/en-us/articles/4419129932436-Integrating-Relay-with-Gusto/">Relay help center, Gusto payroll</a> · <a href="https://relayfi.com/hc/en-us/articles/13208655552532-Setting-up-and-managing-auto-transfer-rules/">auto-transfer rules</a></div>
+        </div>
+        <div class="fact">
+          <h3>Then the owner borrows from tax</h3>
+          <p>"An unexpected expense arrives, the Operating Expenses account is low, and the Tax account has a healthy balance. The business borrows from Tax with the intention of paying it back."</p>
+          <div class="src"><a href="https://www.sumofallnumbers.com/blog/profit-first-mistakes">Sum of All Numbers, Profit First mistake 1</a></div>
+        </div>
+      </div>
+      <p class="bridge">cashgate connects a projection to the rule itself, for any scheduled bill. When the data passes its checks and the forecast clears the certified threshold, the split holds back on its own, the amount held is owed to the target accounts, and a receipt records which check or bound decided.</p>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="gate">
+  <div class="wrap">
+    <div class="head">
+      <div class="idx">Data checks</div>
+      <div>
+        <h2>No forecast runs <span>on data that fails a check.</span></h2>
+        <p>Seven SQL checks, plus one learned advisory check, read the business's own ledger: balances that add up, fresh feeds, expected bills present, no duplicate imports, no stale pending items, bank and accounting in agreement, amounts with sane signs and units. Pick a fault, inject it into the ledger and run the checks. The same SQL files run in Python, and the two engines must produce the same receipt to the byte.</p>
+      </div>
+    </div>
+    <div class="body gate">
+      <div class="panel">
+        <h3>Inject a fault</h3>
+        <div class="faults" id="faults"></div>
+        <button class="btn primary" id="run" disabled style="margin-top:14px;width:100%">Loading DuckDB…</button>
+      </div>
+      <div class="panel">
+        <div class="verdict idle" id="verdict"><span class="dot"></span><span id="verdict-text">The ledger of a simulated restaurant is loading into DuckDB in this tab.</span></div>
+        <table>
+          <thead><tr><th>check</th><th class="n">rows</th><th>first violation</th></tr></thead>
+          <tbody id="checks"></tbody>
+        </table>
+        <pre class="receipt" id="receipt">receipt appears here</pre>
+        <div class="match" id="match"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="year">
+  <div class="wrap">
+    <div class="head">
+      <div class="idx">One year</div>
+      <div>
+        <h2>One thin buffer business, <span>one year, same rule.</span></h2>
+        <p>A simulated restaurant with <span class="num" id="y-buffer"></span> days of cash buffer runs its split rule through its second year, once as is and once behind cashgate. Deposits and bills are identical in both runs.</p>
+      </div>
+    </div>
+    <div class="body">
+      <div class="stats" id="y-stats"></div>
+      <figure>
+        <div class="frame">
+          <div class="legend"><span><i style="background:var(--plain)"></i>plain split rule</span> <span><i style="background:var(--green)"></i>behind cashgate</span> <span><i style="background:var(--red);width:3px;height:12px"></i>declined payment, plain rule</span> <span><i style="background:var(--faint);height:1px"></i>owner's floor</span></div>
+          <svg id="y-chart" viewBox="0 0 900 300" role="img" aria-label="Operating balance over the year under both rules"></svg>
+        </div>
+        <figcaption><b>Figure 1.</b> Closing balance of the bill paying account each day. <span id="y-caption"></span></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="night">
+  <div class="wrap">
+    <div class="head">
+      <div class="idx">One night</div>
+      <div>
+        <h2>Every split is a decision <span>with three options.</span></h2>
+        <p>In the simulation the rule fires at 02:00 on yesterday's deposits; on Relay it moves each deposit as it lands, and the guard's nightly choice would apply to the next day's deposits. cashgate simulates the next 14 days under each option and asks one question: does the corrected lower bound on the lowest balance clear the certified threshold? It takes the first option that does, in this order: let it all through, let half through, hold it all. If even holding fails, it holds and asks the owner.</p>
+      </div>
+    </div>
+    <div class="body">
+      <div class="night-ctl">
+        <span class="day" id="n-day"></span>
+        <input type="range" id="n-slider" min="0" max="0" value="0" aria-label="Choose a night">
+        <span id="n-chip"></span>
+      </div>
+      <div class="jump" id="n-jump"></div>
+      <figure>
+        <div class="frame"><svg id="n-chart" viewBox="0 0 900 250" role="img" aria-label="Forecast of the lowest balance under each option"></svg></div>
+        <figcaption><b>Figure 2.</b> Each dot is one of 19 evenly spaced quantiles of the simulated lowest balance over the next 14 days, measured from the owner's floor in days of typical spending. The bar on each row is the lower bound the guard uses: the forecast's 10% quantile minus an online correction. The dashed line is the threshold certified on 600 other businesses.</figcaption>
+      </figure>
+      <p class="explain" id="n-explain"></p>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="fleet">
+  <div class="wrap">
+    <div class="head">
+      <div class="idx">Results</div>
+      <div>
+        <h2>Certified on 600 businesses, <span>tested on 2,000 more.</span></h2>
+        <p>The threshold is chosen by Learn then Test: a family of hypothesis tests, one per threshold, that controls the chance of certifying a threshold whose true harm rate exceeds the limit. A transfer counts as harmful when a scheduled payment is declined within 14 days and replaying the rule engine with that night's transfer held back, every later choice unchanged, clears it.</p>
+      </div>
+    </div>
+    <div class="body">
+      <div class="stats" id="f-stats"></div>
+      <figure>
+        <div class="two">
+          <div class="frame"><svg id="f-risk" viewBox="0 0 440 260" role="img" aria-label="Harm rate against threshold"></svg></div>
+          <div class="frame"><svg id="f-let" viewBox="0 0 440 260" role="img" aria-label="Share let through against threshold"></svg></div>
+        </div>
+        <figcaption><b>Figure 3.</b> Left: harm rate, averaged over businesses, on the calibration and held out businesses, with the 0.5% limit in red. Right: share of each split sent on time. The vertical line is the threshold Learn then Test selected from the calibration businesses alone. Moving right lets more through. The harm curve rises steeply past the selected threshold, then falls a little at very permissive settings because each business's rate is harmful nights over nights the guard moved money, and that denominator grows too.</figcaption>
+      </figure>
+      <figure>
+        <div class="frame" style="overflow:auto"><table id="f-table"></table></div>
+        <figcaption><b>Table 1.</b> Held out businesses from the certified population and a shifted population with heavier tails, revenue shocks and lumpier bills. The guarantee covers only the first. Upper bounds are 95% for each pool; the first 400 held out businesses were looked at once before the pool was enlarged, and counting that look the held out bound is the one in the harm rate card above.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="breaks">
+  <div class="wrap">
+    <div class="head">
+      <div class="idx">Limits</div>
+      <div>
+        <h2>Where this breaks.</h2>
+      </div>
+    </div>
+    <div class="body">
+      <ul class="breaks">
+        <li>Every business here is simulated. The simulator matches published aggregates on cash buffers and late invoices, and the guarantee is a statement about its population. Nothing on this page measures harm at a real bank.</li>
+        <li>Most of the gain comes from the certified threshold. A point forecast behind the same gates does about as well on the certified population (Table 1); the simulated paths help on the shifted one.</li>
+        <li>The forecast is built on the same structure that generates the data: bills on exact cadences and an owner draw on a fixed day. Real ledgers would be harder.</li>
+        <li>The plain rule here has no payroll set-aside, so for Gusto businesses that use one its payroll declines would already be lower.</li>
+        <li>The main result assumes the monthly owner draw leaves money the guard holds alone, as if the guard also gated the draw. If the draw takes held money too, a guard that counts held money only until the draw still certifies at the 0.5% limit, but it sends less of each split on time and asks the owner more often (Table 1, reports/sensitivity.md).</li>
+        <li>The harm label assumes deposits and bills do not react to the guard, and that the owner does not either. It judges one night at a time, so harm caused jointly by several smaller moves is not counted.</li>
+        <li>Learn then Test controls the average harm rate across businesses. It says nothing about one business on one night.</li>
+        <li>On the shifted population the certified limit is not guaranteed. An online monitor tests the harm rate after launch and can switch to a safer threshold. Harm labels inside one business's 14 day window cluster, so the monitor takes one outcome per business per period to keep its false alarm guarantee. That makes it slow at small scale; the write-up reports how detection grows with the number of businesses.</li>
+        <li>In the year long policy simulation the data gate is a stand in that catches a duplicated deposit with a fixed probability of 97.7%, the fault suite's overall recall when the simulation was set up (duplicate imports alone are now caught every time, so this is conservative); the SQL checks themselves are tested separately in the fault suite. The assumed 2% fault rate sets part of the ask rate.</li>
+        <li>Holding money has costs the harm label does not count: tax money held near a tax date, and owner pay held back from the owner.</li>
+        <li>The checks cannot see a wrong merchant name, and errors that cancel out on the same day are caught only some of the time.</li>
+      </ul>
+      <p style="margin-top:24px"><a href="writeup.html">The write-up</a> states every assumption, and docs/proofs.md proves the delayed bounds, defines the harm label and proves the monitor's false alarm bound. The risk control theorem is cited from its paper.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>All businesses on this page are simulated. An independent research project. It has no affiliation with Relay and no endorsement from it. It does not move money or give financial advice.</span>
+    <span class="mono">MIT · <a href="https://github.com/macamiri/cashgate">source</a></span>
+  </div>
+</footer>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "eps": 0.02,
+  "seed": 303,
+  "ledgers": 200,
+  "ledgers_with_scored_payments": 200,
+  "rank": 197,
+  "threshold": 16.62,
+  "threshold_literal": 16.62,
+  "literal_in_sql": 16.62,
+  "in_sample_trip_rate": 0.015
+}

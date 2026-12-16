@@ -1,0 +1,94 @@
+{
+  "alpha": 0.005,
+  "delta": 0.05,
+  "delta_year1": 0.03039635509270134,
+  "period_days": 30,
+  "n_periods": 11,
+  "lambda": -2.0,
+  "fallback_lambda": -1.0,
+  "test_A": {
+    "businesses": 400,
+    "alarm_day": null,
+    "alarm_day_into_year": null,
+    "mean_label": 0.0,
+    "per_business_harm_rate": 0.00021443983055190522,
+    "declines_per_business_year": 0.0825
+  },
+  "shift_B": {
+    "businesses": 300,
+    "alarm_day": null,
+    "alarm_day_into_year": null,
+    "mean_label": 0.011015873015873015,
+    "per_business_harm_rate": 0.006986197311674418,
+    "declines_per_business_year": 2.756666666666667,
+    "every_period_mean_label": 0.01202575449901653
+  },
+  "power": {
+    "1000": {
+      "1.0": {
+        "true_mean": 0.005,
+        "share_fired_within_a_year": 0.005,
+        "median_days_to_alarm": 163.0
+      },
+      "1.5": {
+        "true_mean": 0.0075,
+        "share_fired_within_a_year": 0.13,
+        "median_days_to_alarm": 253.0
+      },
+      "2.0": {
+        "true_mean": 0.01,
+        "share_fired_within_a_year": 0.365,
+        "median_days_to_alarm": 223.0
+      },
+      "3.0": {
+        "true_mean": 0.013817109123485516,
+        "share_fired_within_a_year": 0.765,
+        "median_days_to_alarm": 193.0
+      }
+    },
+    "10000": {
+      "1.0": {
+        "true_mean": 0.005,
+        "share_fired_within_a_year": 0.01,
+        "median_days_to_alarm": 268.0
+      },
+      "1.5": {
+        "true_mean": 0.0075,
+        "share_fired_within_a_year": 0.95,
+        "median_days_to_alarm": 163.0
+      },
+      "2.0": {
+        "true_mean": 0.01,
+        "share_fired_within_a_year": 1.0,
+        "median_days_to_alarm": 73.0
+      },
+      "3.0": {
+        "true_mean": 0.013817109123485516,
+        "share_fired_within_a_year": 1.0,
+        "median_days_to_alarm": 43.0
+      }
+    },
+    "100000": {
+      "1.0": {
+        "true_mean": 0.005,
+        "share_fired_within_a_year": 0.0,
+        "median_days_to_alarm": null
+      },
+      "1.5": {
+        "true_mean": 0.0075,
+        "share_fired_within_a_year": 1.0,
+        "median_days_to_alarm": 43.0
+      },
+      "2.0": {
+        "true_mean": 0.01,
+        "share_fired_within_a_year": 1.0,
+        "median_days_to_alarm": 43.0
+      },
+      "3.0": {
+        "true_mean": 0.013817109123485516,
+        "share_fired_within_a_year": 1.0,
+        "median_days_to_alarm": 43.0
+      }
+    }
+  }
+}

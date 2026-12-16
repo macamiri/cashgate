@@ -1,0 +1,120 @@
+{
+  "alpha": 0.005,
+  "delta": 0.1,
+  "arms": {
+    "point_forecast": {
+      "lambda_hat": -0.5,
+      "min_calibration_risk": 0.0,
+      "max_certifiable_risk": 0.00031050338872301575,
+      "calibration_risk_at_lambda_hat": 0.0001988871639723803,
+      "test": {
+        "harm_rate": 0.00017934492673611814,
+        "harm_rate_ucb95": 0.0021181273018179847,
+        "declines_per_business_year": 0.062,
+        "share_businesses_with_a_decline": 0.023,
+        "let_through_share": 0.9003456175298804,
+        "ask_rate": 0.06622709163346613
+      },
+      "shift": {
+        "harm_rate": 0.00892373219138749,
+        "harm_rate_ucb95": 0.02930880910183326,
+        "declines_per_business_year": 3.533333333333333,
+        "share_businesses_with_a_decline": 0.37666666666666665,
+        "let_through_share": 0.7096148738379814,
+        "ask_rate": 0.23812749003984063
+      },
+      "at_shipped_lambda": {
+        "lambda": -2.0,
+        "test": {
+          "harm_rate": 0.001591062642653032,
+          "harm_rate_ucb95": 0.004860301675744416,
+          "declines_per_business_year": 0.24,
+          "share_businesses_with_a_decline": 0.0665,
+          "let_through_share": 0.9169611553784861,
+          "ask_rate": 0.05625896414342629
+        },
+        "shift": {
+          "harm_rate": 0.02349073545880716,
+          "harm_rate_ucb95": 0.05151154451490253,
+          "declines_per_business_year": 6.676666666666667,
+          "share_businesses_with_a_decline": 0.5666666666666667,
+          "let_through_share": 0.7386387782204515,
+          "ask_rate": 0.2146082337317397
+        }
+      }
+    },
+    "draw_takes_held": {
+      "lambda_hat": 2.5,
+      "min_calibration_risk": 0.0,
+      "max_certifiable_risk": 0.00031050338872301575,
+      "calibration_risk_at_lambda_hat": 7.034632034632035e-05,
+      "test": {
+        "harm_rate": 7.396076146076146e-05,
+        "harm_rate_ucb95": 0.0018066811942161758,
+        "declines_per_business_year": 0.378,
+        "share_businesses_with_a_decline": 0.085,
+        "let_through_share": 0.75625,
+        "ask_rate": 0.2125199203187251
+      },
+      "shift": {
+        "harm_rate": 0.00044204664002439533,
+        "harm_rate_ucb95": 0.011815063877484601,
+        "declines_per_business_year": 3.013333333333333,
+        "share_businesses_with_a_decline": 0.24,
+        "let_through_share": 0.54367197875166,
+        "ask_rate": 0.4246746347941567
+      },
+      "at_shipped_lambda": {
+        "lambda": -2.0,
+        "test": {
+          "harm_rate": 0.0029159942392344546,
+          "harm_rate_ucb95": 0.006775236606242074,
+          "declines_per_business_year": 0.823,
+          "share_businesses_with_a_decline": 0.0965,
+          "let_through_share": 0.86225796812749,
+          "ask_rate": 0.11228884462151394
+        },
+        "shift": {
+          "harm_rate": 0.00927985981229227,
+          "harm_rate_ucb95": 0.02990783554518989,
+          "declines_per_business_year": 4.196666666666666,
+          "share_businesses_with_a_decline": 0.38666666666666666,
+          "let_through_share": 0.6422177954847278,
+          "ask_rate": 0.32225763612217795
+        }
+      },
+      "confirmation": {
+        "pool": "family A, seed 5400, 600 businesses",
+        "lambda_hat": 2.0,
+        "min_calibration_risk": 0.0,
+        "calibration_risk_at_lambda_hat": 0.0001750058193043335,
+        "test": {
+          "harm_rate": 0.00014428205838089558,
+          "harm_rate_ucb95": 0.0020212454477104855,
+          "declines_per_business_year": 0.382,
+          "share_businesses_with_a_decline": 0.085,
+          "let_through_share": 0.7684900398406375,
+          "ask_rate": 0.2005617529880478
+        },
+        "shift": {
+          "harm_rate": 0.0006359778570694389,
+          "harm_rate_ucb95": 0.012442676932176988,
+          "declines_per_business_year": 3.03,
+          "share_businesses_with_a_decline": 0.24,
+          "let_through_share": 0.554070385126162,
+          "ask_rate": 0.4137051792828685
+        }
+      },
+      "plain_rule": {
+        "test": {
+          "harm_rate": 0.018157370517928286,
+          "declines_per_business_year": 2.9265
+        },
+        "shift": {
+          "harm_rate": 0.05288180610889774,
+          "declines_per_business_year": 18.96
+        }
+      }
+    }
+  }
+}

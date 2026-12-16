@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%274%27 fill=%27%230f5a43%27/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cashgate for owners</title>
+<meta name="description" content="What a business owner sees when cashgate holds a split: the notice, the reasons, the settings, and one simulated week side by side with the plain rule.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;800&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<style>
+  .week { display: grid; grid-template-columns: 130px repeat(7, 1fr); border: 1px solid var(--line); border-radius: 10px; background: var(--card); overflow: hidden; font-size: 13px; }
+  .week > div { padding: 10px 8px; border-top: 1px solid var(--line); border-left: 1px solid var(--line); min-width: 0; }
+  .week > div.rowhead { border-left: 0; color: var(--muted); font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: 0.05em; }
+  .week > div.colhead { border-top: 0; font: 500 12px var(--mono); color: var(--muted); }
+  .week > div.corner { border-top: 0; border-left: 0; }
+  .week .num { font-size: 13px; }
+  .week .bad { color: var(--red); font-weight: 600; }
+  .week .hold { color: var(--amber); }
+  .week .ok { color: var(--green); }
+  .phone { max-width: 380px; background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 18px; box-shadow: 0 8px 30px rgb(0 0 0 / 0.06); }
+  .phone .app { font: 500 12px var(--mono); color: var(--muted); display: flex; justify-content: space-between; }
+  .phone h3 { margin: 10px 0 6px; font-size: 17px; }
+  .phone p { margin: 0 0 10px; font-size: 15px; }
+  .phone .actions { display: flex; gap: 8px; margin-top: 12px; }
+  .phone .actions span { flex: 1; text-align: center; border: 1px solid var(--line); border-radius: 8px; padding: 8px; font-size: 14px; }
+  .phone .actions span.primary { background: var(--green); color: var(--paper); border-color: var(--green); }
+  .why li { margin-bottom: 8px; }
+  .setting { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .setting:last-child { border-bottom: 0; }
+  .setting .v { font: 500 14px var(--mono); color: var(--green); white-space: nowrap; }
+  .setting small { display: block; color: var(--muted); font-size: 13px; }
+  .scroll { overflow-x: auto; }
+  @media (max-width: 860px) { .week { min-width: 760px; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="index.html">cashgate</a>
+    <nav class="links">
+      <a href="index.html">Demo</a>
+      <a href="writeup.html">Write-up</a>
+      <a href="https://github.com/macamiri/cashgate">Code</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero short">
+  <div class="hero-copy">
+    <div class="eyebrow">For owners · one simulated week</div>
+    <h1 id="o-title">What the owner sees.</h1>
+    <p class="lede" id="o-lede"></p>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <div class="head">
+      <div class="idx">The week</div>
+      <div>
+        <h2>Same deposits, same bills, <span>two outcomes.</span></h2>
+        <p>Each column is a day. The top half is the plain split rule; the bottom half is the same rule behind cashgate. In the simulation the split runs at 02:00 on the previous day's deposits (Relay's rule moves each deposit as it lands), bills try to clear during the day, and that day's deposits land last, so a bill can be declined on a day that ends with a healthy balance. The week is the first in the year where cashgate avoided a decline without asking the owner and with no owner draw in the two weeks before.</p>
+      </div>
+    </div>
+    <div class="body scroll"><div class="week" id="o-week"></div></div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <div class="head">
+      <div class="idx">The notice</div>
+      <div>
+        <h2>A hold comes with its reason <span>and an undo.</span></h2>
+        <p>The owner stays in charge. Any hold can be released in one tap, and the reasons are the same numbers the guard used.</p>
+      </div>
+    </div>
+    <div class="body two">
+      <div class="phone" id="o-phone"></div>
+      <div class="panel">
+        <h3>Why this happened</h3>
+        <ul class="why" id="o-why"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <div class="head">
+      <div class="idx">Settings</div>
+      <div>
+        <h2>Limits the owner <span>sets once.</span></h2>
+        <p>Holding money has its own cost, so the owner caps it. These are the controls a production version would expose. The simulation on this site does not apply them: nothing caps how much is held or for how long.</p>
+      </div>
+    </div>
+    <div class="body">
+      <div class="panel">
+        <div class="setting"><div>Hold my split when a bill is at risk <small>Off means the rule always runs as written.</small></div><span class="v">on</span></div>
+        <div class="setting"><div>Most of one split that can be held <small>The rest always goes out on schedule.</small></div><span class="v">100%</span></div>
+        <div class="setting"><div>Pay held money within <small>After this, held money goes out even if the forecast is tight, and the owner is told first.</small></div><span class="v">10 days</span></div>
+        <div class="setting"><div>Protect the tax account near a tax date <small>No holds on the tax share in the 14 days before an estimated payment.</small></div><span class="v">on</span></div>
+        <div class="setting"><div>Ask me before every hold <small>Turns autonomy into suggestions.</small></div><span class="v">off</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>A simulated business. An independent research project. It has no affiliation with Relay and no endorsement from it. This page shows a design and does not move money or give financial advice.</span>
+    <span class="mono">MIT · <a href="https://github.com/macamiri/cashgate">source</a></span>
+  </div>
+</footer>
+<script type="module" src="js/owner.js"></script>
+</body>
+</html>

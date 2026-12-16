@@ -1,0 +1,10 @@
+{
+  "machine": "arm64 Darwin",
+  "python": "3.11.7",
+  "g1_all_checks_ms_median": 43.741917063016444,
+  "forecast_sim_ms_median": 12.40331248845905,
+  "learned_ms_median": 6.320104002952576,
+  "businesses_g1": 20,
+  "nights_forecast": 220,
+  "core_hours_per_night_for_150k_businesses": 2.602722231434503
+}

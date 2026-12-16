@@ -1,0 +1,59 @@
+{
+  "seed": 5000,
+  "businesses": 400,
+  "held_out_businesses": 80,
+  "train_rows": 107520,
+  "held_out_rows": 26880,
+  "tau": 0.1,
+  "params": {
+    "loss": "quantile",
+    "quantile": 0.1,
+    "max_iter": 400,
+    "learning_rate": 0.05,
+    "max_leaf_nodes": 31,
+    "min_samples_leaf": 50,
+    "l2_regularization": 1.0,
+    "random_state": 0
+  },
+  "features": [
+    "margin_now",
+    "split_tonight",
+    "bills_14",
+    "bills_7",
+    "open_invoices",
+    "old_invoices",
+    "card_in_14",
+    "card_out_14",
+    "card_in_cv",
+    "days_to_draw",
+    "weekday",
+    "restaurant",
+    "buffer_days",
+    "split_share",
+    "invoice_share_56",
+    "sim_q05",
+    "sim_q10",
+    "sim_q25",
+    "sim_q50"
+  ],
+  "held_out": {
+    "learned": {
+      "miss_rate": 0.12087053571428572,
+      "pinball": 0.20012791824950824,
+      "miss_rate_p10_p90_across_businesses": [
+        0.059226190476190474,
+        0.18184523809523812
+      ],
+      "median_gap_to_median_margin": 1.1480344688667785
+    },
+    "simulation_q10": {
+      "miss_rate": 0.17034970238095237,
+      "pinball": 0.181442247476034,
+      "miss_rate_p10_p90_across_businesses": [
+        0.11904761904761904,
+        0.22321428571428573
+      ],
+      "median_gap_to_median_margin": 0.969065402298259
+    }
+  }
+}

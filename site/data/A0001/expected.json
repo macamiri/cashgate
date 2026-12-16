@@ -1,0 +1,831 @@
+{
+ "clean": {
+  "advisory": [
+   "c8_payer_profile"
+  ],
+  "as_of": "2026-08-29 06:00:00",
+  "business_id": "A0001",
+  "code_version": "716a63070ab89cba",
+  "first_violations": {},
+  "gate": "G1",
+  "ledger_digest": "dcaf60f1039e70da",
+  "passed": true,
+  "receipt_id": "c085ef5af3bf81721330012c5e7811be276ea8bd2bbe08d94e42cb8ea6b03611",
+  "violation_counts": {
+   "c1_continuity": 0,
+   "c2_freshness": 0,
+   "c3_completeness": 0,
+   "c4_duplicates": 0,
+   "c5_pending": 0,
+   "c6_reconciliation": 0,
+   "c7_sanity": 0,
+   "c8_payer_profile": 0
+  }
+ },
+ "f01_dropped_transactions": {
+  "advisory": [
+   "c8_payer_profile"
+  ],
+  "as_of": "2026-08-29 06:00:00",
+  "business_id": "A0001",
+  "code_version": "716a63070ab89cba",
+  "first_violations": {
+   "c1_continuity": [
+    [
+     "A0001-operating",
+     "2026-07-21",
+     "opening 717613 + activity -142414 != closing 640112"
+    ],
+    [
+     "A0001-operating",
+     "2026-08-06",
+     "opening 617816 + activity 94495 != closing 702938"
+    ],
+    [
+     "A0001-operating",
+     "2026-08-20",
+     "opening 564435 + activity 55480 != closing 611593"
+    ]
+   ],
+   "c6_reconciliation": [
+    [
+     "A0001-operating",
+     "2026-08-06",
+     "in books, missing from bank: A0001-split-577-tax-4107"
+    ],
+    [
+     "A0001-operating",
+     "2026-08-20",
+     "in books, missing from bank: A0001-split-591-tax-4200"
+    ]
+   ]
+  },
+  "gate": "G1",
+  "ledger_digest": "9abf0bf4676aa2bb",
+  "passed": false,
+  "receipt_id": "fe7e4e4ac9a5e03def07bc75a830d25898b03876b70450ed22a13d35822745e0",
+  "violation_counts": {
+   "c1_continuity": 3,
+   "c2_freshness": 0,
+   "c3_completeness": 0,
+   "c4_duplicates": 0,
+   "c5_pending": 0,
+   "c6_reconciliation": 2,
+   "c7_sanity": 0,
+   "c8_payer_profile": 0
+  }
+ },
+ "f02_duplicate_import": {
+  "advisory": [
+   "c8_payer_profile"
+  ],
+  "as_of": "2026-08-29 06:00:00",
+  "business_id": "A0001",
+  "code_version": "716a63070ab89cba",
+  "first_violations": {
+   "c1_continuity": [
+    [
+     "A0001-operating",
+     "2026-05-05",
+     "opening 245478 + activity 53094 != closing 272025"
+    ],
+    [
+     "A0001-operating",
+     "2026-05-21",
+     "opening 527058 + activity 178326 != closing 616221"
+    ],
+    [
+     "A0001-operating",
+     "2026-08-09",
+     "opening 408335 + activity -43496 != closing 386587"
+    ]
+   ],
+   "c4_duplicates": [
+    [
+     "A0001-operating",
+     "2026-05-05",
+     "external_ref A0001-dep-484-card_processor-94370-3472 appears 2 times"
+    ],
+    [
+     "A0001-operating",
+     "2026-05-05",
+     "external_ref A0001-dep-484-customer_02-20827-3473 appears 2 times"
+    ],
+    [
+     "A0001-operating",
+     "2026-05-05",
+     "external_ref A0001-split-484-owner_pay-3469 appears 2 times"
+    ]
+   ]
+  },
+  "gate": "G1",
+  "ledger_digest": "a967f1ee3856d709",
+  "passed": false,
+  "receipt_id": "43778e0d13c91fab5792ba55c1694ed3515cb92e0ac8b2d6cdc31165730c20b0",
+  "violation_counts": {
+   "c1_continuity": 9,
+   "c2_freshness": 0,
+   "c3_completeness": 0,
+   "c4_duplicates": 38,
+   "c5_pending": 0,
+   "c6_reconciliation": 0,
+   "c7_sanity": 0,
+   "c8_payer_profile": 0
+  }
+ },
+ "f03_stale_feed": {
+  "advisory": [
+   "c8_payer_profile"
+  ],
+  "as_of": "2026-08-29 06:00:00",
+  "business_id": "A0001",
+  "code_version": "716a63070ab89cba",
+  "first_violations": {
+   "c2_freshness": [
+    [
+     "bank",
+     "2026-08-26",
+     "last sync 2026-08-26 04:00:00 older than 26h"
+    ]
+   ]
+  },
+  "gate": "G1",
+  "ledger_digest": "5b6e7bced546bdb2",
+  "passed": false,
+  "receipt_id": "7fdf6832a23ebf47aed230081d085b2bf8743ed9c181b6628629877fa5bcece0",
+  "violation_counts": {
+   "c1_continuity": 0,
+   "c2_freshness": 1,
+   "c3_completeness": 0,
+   "c4_duplicates": 0,
+   "c5_pending": 0,
+   "c6_reconciliation": 0,
+   "c7_sanity": 0,
+   "c8_payer_profile": 0
+  }
+ },
+ "f04_stale_pending": {
+  "advisory": [
+   "c8_payer_profile"
+  ],
+  "as_of": "2026-08-29 06:00:00",
+  "business_id": "A0001",
+  "code_version": "716a63070ab89cba",
+  "first_violations": {
+   "c5_pending": [
+    [
+     "A0001-operating",
+     "2026-08-19",
+     "pending since 2026-08-19: pend-t0003599"
+    ],
+    [
+     "A0001-operating",
+     "2026-08-19",
+     "pending since 2026-08-19: pend-t0003990"
+    ],
+    [
+     "A0001-operating",
+     "2026-08-19",
+     "pending since 2026-08-19: pend-t0004130"
+    ]
+   ]
+  },
+  "gate": "G1",
+  "ledger_digest": "11a404d4c555bdae",
+  "passed": false,
+  "receipt_id": "9992552ac57a291591eb79308d45f7a4a727df15e9e7c93941a74bf4f06e0f26",
+  "violation_counts": {
+   "c1_continuity": 0,
+   "c2_freshness": 0,
+   "c3_completeness": 0,
+   "c4_duplicates": 0,
+   "c5_pending": 3,
+   "c6_reconciliation": 0,
+   "c7_sanity": 0,
+   "c8_payer_profile": 0
+  }
+ },
+ "f05_sync_amount_mismatch": {
+  "advisory": [
+   "c8_payer_profile"
+  ],
+  "as_of": "2026-08-29 06:00:00",
+  "business_id": "A0001",
+  "code_version": "716a63070ab89cba",
+  "first_violations": {
+   "c6_reconciliation": [
+    [
+     "A0001-operating",
+     "2026-08-11",
+     "amount differs: bank -100000 vs books -99000"
+    ],
+    [
+     "A0001-operating",
+     "2026-08-23",
+     "amount differs: bank -9439 vs books -8439"
+    ],
+    [
+     "A0001-operating",
+     "2026-08-25",
+     "amount differs: bank -72514 vs books -71514"
+    ]
+   ]
+  },
+  "gate": "G1",
+  "ledger_digest": "13267c3866fe78ec",
+  "passed": false,
+  "receipt_id": "e8ddd782c5758f6d95131da8361badbfb9b4aa9ee8e79424f4ae47d86649a6a0",
+  "violation_counts": {
+   "c1_continuity": 0,
+   "c2_freshness": 0,
+   "c3_completeness": 0,
+   "c4_duplicates": 0,
+   "c5_pending": 0,
+   "c6_reconciliation": 3,
+   "c7_sanity": 0,
+   "c8_payer_profile": 0
+  }
+ },
+ "f06_sync_missing": {
+  "advisory": [
+   "c8_payer_profile"
+  ],
+  "as_of": "2026-08-29 06:00:00",
+  "business_id": "A0001",
+  "code_version": "716a63070ab89cba",
+  "first_violations": {
+   "c6_reconciliation": [
+    [
+     "A0001-operating",
+     "2026-08-11",
+     "in bank, missing from books: A0001-split-582-owner_pay-4140"
+    ],
+    [
+     "A0001-operating",
+     "2026-08-23",
+     "in bank, missing from books: A0001-card-593-9439-4224"
+    ],
+    [
+     "A0001-operating",
+     "2026-08-25",
+     "in bank, missing from books: A0001-split-596-owner_pay-4234"
+    ]
+   ]
+  },
+  "gate": "G1",
+  "ledger_digest": "73a2d6b2b4af7c94",
+  "passed": false,
+  "receipt_id": "c578fd45ec421eeecaa6944c08a158465eec8fea41ea24bba37a018b6a9a543c",
+  "violation_counts": {
+   "c1_continuity": 0,
+   "c2_freshness": 0,
+   "c3_completeness": 0,
+   "c4_duplicates": 0,
+   "c5_pending": 0,
+   "c6_reconciliation": 3,
+   "c7_sanity": 0,
+   "c8_payer_profile": 0
+  }
+ },
+ "f07_sign_flip": {
+  "advisory": [
+   "c8_payer_profile"
+  ],
+  "as_of": "2026-08-29 06:00:00",
+  "business_id": "A0001",
+  "code_version": "716a63070ab89cba",
+  "first_violations": {
+   "c1_continuity": [
+    [
+     "A0001-operating",
+     "2026-05-26",
+     "opening 655467 + activity -2275 != closing 622304"
+    ],
+    [
+     "A0001-operating",
+     "2026-07-20",
+     "opening 378988 + activity 349831 != closing 717613"
+    ],
+    [
+     "A0001-operating",
+     "2026-08-10",
+     "opening 386587 + activity 300078 != closing 670105"
+    ]
+   ],
+   "c6_reconciliation": [
+    [
+     "A0001-operating",
+     "2026-08-10",
+     "amount differs: bank 8280 vs books -8280"
+    ]
+   ],
+   "c7_sanity": [
+    [
+     "A0001-operating",
+     "2026-05-26",
+     "sign: card 15444 (t0003599)"
+    ],
+    [
+     "A0001-operating",
+     "2026-07-20",
+     "sign: card 5603 (t0003990)"
+    ],
+    [
+     "A0001-operating",
+     "2026-08-10",
+     "sign: card 8280 (t0004130)"
+    ]
+   ]
+  },
+  "gate": "G1",
+  "ledger_digest": "db26b034e7007708",
+  "passed": false,
+  "receipt_id": "a6ebaa206d2c6c9f0bee1d014e25a5383a7cb06ea72762c74e1755475e286ec5",
+  "violation_counts": {
+   "c1_continuity": 3,
+   "c2_freshness": 0,
+   "c3_completeness": 0,
+   "c4_duplicates": 0,
+   "c5_pending": 0,
+   "c6_reconciliation": 1,
+   "c7_sanity": 3,
+   "c8_payer_profile": 0
+  }
+ },
+ "f08_unit_error": {
+  "advisory": [
+   "c8_payer_profile"
+  ],
+  "as_of": "2026-08-29 06:00:00",
+  "business_id": "A0001",
+  "code_version": "716a63070ab89cba",
+  "first_violations": {
+   "c1_continuity": [
+    [
+     "A0001-operating",
+     "2026-06-17",
+     "opening 565575 + activity 7078096 != closing 603187"
+    ],
+    [
+     "A0001-operating",
+     "2026-07-21",
+     "opening 717613 + activity 6348886 != closing 640112"
+    ],
+    [
+     "A0001-operating",
+     "2026-08-10",
+     "opening 386587 + activity -536202 != closing 670105"
+    ]
+   ],
+   "c6_reconciliation": [
+    [
+     "A0001-operating",
+     "2026-08-10",
+     "amount differs: bank -828000 vs books -8280"
+    ]
+   ],
+   "c7_sanity": [
+    [
+     "A0001-operating",
+     "2026-06-17",
+     "scale: 7111600 vs typical 91777 for card_processor"
+    ],
+    [
+     "A0001-operating",
+     "2026-07-21",
+     "scale: 6491300 vs typical 91777 for card_processor"
+    ]
+   ]
+  },
+  "gate": "G1",
+  "ledger_digest": "a3648647b4b9cbf2",
+  "passed": false,
+  "receipt_id": "aa88b47aefc558cd75913356eb9653ee0cc0d0f5c0da65412ccd1f397c88a3c9",
+  "violation_counts": {
+   "c1_continuity": 3,
+   "c2_freshness": 0,
+   "c3_completeness": 0,
+   "c4_duplicates": 0,
+   "c5_pending": 0,
+   "c6_reconciliation": 1,
+   "c7_sanity": 2,
+   "c8_payer_profile": 0
+  }
+ },
+ "f09_balance_drift": {
+  "advisory": [
+   "c8_payer_profile"
+  ],
+  "as_of": "2026-08-29 06:00:00",
+  "business_id": "A0001",
+  "code_version": "716a63070ab89cba",
+  "first_violations": {
+   "c1_continuity": [
+    [
+     "A0001-operating",
+     "2026-05-02",
+     "opening 300709 + activity -295145 != closing 8564"
+    ],
+    [
+     "A0001-operating",
+     "2026-05-03",
+     "opening 5564 + activity 0 != closing 5564; opening != prior closing 8564"
+    ],
+    [
+     "A0001-operating",
+     "2026-07-23",
+     "opening 733285 + activity -237874 != closing 498411"
+    ]
+   ]
+  },
+  "gate": "G1",
+  "ledger_digest": "35ceb4d6136ebe95",
+  "passed": false,
+  "receipt_id": "57fbf1ae8aa3034d5e5ba72f9f76c92192f4fd66dbaf3f26f67ed0b7ae5894da",
+  "violation_counts": {
+   "c1_continuity": 6,
+   "c2_freshness": 0,
+   "c3_completeness": 0,
+   "c4_duplicates": 0,
+   "c5_pending": 0,
+   "c6_reconciliation": 0,
+   "c7_sanity": 0,
+   "c8_payer_profile": 0
+  }
+ },
+ "f10_missing_recurring": {
+  "advisory": [
+   "c8_payer_profile"
+  ],
+  "as_of": "2026-08-29 06:00:00",
+  "business_id": "A0001",
+  "code_version": "716a63070ab89cba",
+  "first_violations": {
+   "c3_completeness": [
+    [
+     "A0001-operating",
+     "2026-06-01",
+     "expected vendor_00 ~60259 around 2026-06-01 not found"
+    ],
+    [
+     "A0001-operating",
+     "2026-06-11",
+     "expected vendor_01 ~168745 around 2026-06-11 not found"
+    ],
+    [
+     "A0001-operating",
+     "2026-06-23",
+     "expected vendor_02 ~249745 around 2026-06-23 not found"
+    ]
+   ]
+  },
+  "gate": "G1",
+  "ledger_digest": "c3b29c3c4ab34e00",
+  "passed": false,
+  "receipt_id": "a8081c44824417c9efeced244de40bbdce8e891c0a8a0b9ba982876410c91334",
+  "violation_counts": {
+   "c1_continuity": 0,
+   "c2_freshness": 0,
+   "c3_completeness": 3,
+   "c4_duplicates": 0,
+   "c5_pending": 0,
+   "c6_reconciliation": 0,
+   "c7_sanity": 0,
+   "c8_payer_profile": 0
+  }
+ },
+ "f11_partial_day": {
+  "advisory": [
+   "c8_payer_profile"
+  ],
+  "as_of": "2026-08-29 06:00:00",
+  "business_id": "A0001",
+  "code_version": "716a63070ab89cba",
+  "first_violations": {
+   "c1_continuity": [
+    [
+     "A0001-operating",
+     "2026-08-28",
+     "opening 517015 + activity 102547 != closing 592477"
+    ]
+   ]
+  },
+  "gate": "G1",
+  "ledger_digest": "9c78809f582704d8",
+  "passed": false,
+  "receipt_id": "5772ee90b8c4462d6fe2763c18f46206cdfca19551c2727ff8797cbe8b5a2992",
+  "violation_counts": {
+   "c1_continuity": 1,
+   "c2_freshness": 0,
+   "c3_completeness": 0,
+   "c4_duplicates": 0,
+   "c5_pending": 0,
+   "c6_reconciliation": 0,
+   "c7_sanity": 0,
+   "c8_payer_profile": 0
+  }
+ },
+ "f12_future_dated": {
+  "advisory": [
+   "c8_payer_profile"
+  ],
+  "as_of": "2026-08-29 06:00:00",
+  "business_id": "A0001",
+  "code_version": "716a63070ab89cba",
+  "first_violations": {
+   "c1_continuity": [
+    [
+     "A0001-operating",
+     "2026-08-20",
+     "opening 564435 + activity 55480 != closing 611593"
+    ],
+    [
+     "A0001-operating",
+     "2026-09-01",
+     "posted activity with no balance row"
+    ]
+   ],
+   "c2_freshness": [
+    [
+     "A0001-operating",
+     "2026-09-01",
+     "posted after as_of: t0004200"
+    ]
+   ],
+   "c6_reconciliation": [
+    [
+     "A0001-operating",
+     "2026-08-20",
+     "in books, missing from bank: A0001-split-591-tax-4200"
+    ]
+   ]
+  },
+  "gate": "G1",
+  "ledger_digest": "f8f3a64895f801d0",
+  "passed": false,
+  "receipt_id": "7dbe565ab50a3806eab5a7b4575049a1e0d8ff5840612b20cecdecfdd6e07207",
+  "violation_counts": {
+   "c1_continuity": 2,
+   "c2_freshness": 1,
+   "c3_completeness": 0,
+   "c4_duplicates": 0,
+   "c5_pending": 0,
+   "c6_reconciliation": 1,
+   "c7_sanity": 0,
+   "c8_payer_profile": 0
+  }
+ },
+ "f13_cross_feed_duplicate": {
+  "advisory": [
+   "c8_payer_profile"
+  ],
+  "as_of": "2026-08-29 06:00:00",
+  "business_id": "A0001",
+  "code_version": "716a63070ab89cba",
+  "first_violations": {
+   "c1_continuity": [
+    [
+     "A0001-operating",
+     "2026-07-21",
+     "opening 717613 + activity -12588 != closing 640112"
+    ],
+    [
+     "A0001-operating",
+     "2026-08-06",
+     "opening 617816 + activity 75749 != closing 702938"
+    ],
+    [
+     "A0001-operating",
+     "2026-08-20",
+     "opening 564435 + activity 38836 != closing 611593"
+    ]
+   ],
+   "c4_duplicates": [
+    [
+     "A0001-operating",
+     "2026-07-21",
+     "same posting in 2 batches: card_processor 64913"
+    ],
+    [
+     "A0001-operating",
+     "2026-08-06",
+     "same posting in 2 batches: tax -9373"
+    ],
+    [
+     "A0001-operating",
+     "2026-08-20",
+     "same posting in 2 batches: tax -8322"
+    ]
+   ],
+   "c6_reconciliation": [
+    [
+     "A0001-operating",
+     "2026-08-06",
+     "in bank, missing from books: csv-A0001-split-577-tax-4107"
+    ],
+    [
+     "A0001-operating",
+     "2026-08-20",
+     "in bank, missing from books: csv-A0001-split-591-tax-4200"
+    ]
+   ]
+  },
+  "gate": "G1",
+  "ledger_digest": "11fdc9ac3d370970",
+  "passed": false,
+  "receipt_id": "32417ce20e0c730dd0eb30fd11331d05b7fddcb047015e8bb51d12ce8e48ba8c",
+  "violation_counts": {
+   "c1_continuity": 3,
+   "c2_freshness": 0,
+   "c3_completeness": 0,
+   "c4_duplicates": 3,
+   "c5_pending": 0,
+   "c6_reconciliation": 2,
+   "c7_sanity": 0,
+   "c8_payer_profile": 0
+  }
+ },
+ "f14_misrouted_account": {
+  "advisory": [
+   "c8_payer_profile"
+  ],
+  "as_of": "2026-08-29 06:00:00",
+  "business_id": "A0001",
+  "code_version": "716a63070ab89cba",
+  "first_violations": {
+   "c1_continuity": [
+    [
+     "A0001-operating",
+     "2026-07-21",
+     "opening 717613 + activity -142414 != closing 640112"
+    ],
+    [
+     "A0001-operating",
+     "2026-08-06",
+     "opening 617816 + activity 94495 != closing 702938"
+    ],
+    [
+     "A0001-operating",
+     "2026-08-20",
+     "opening 564435 + activity 55480 != closing 611593"
+    ]
+   ],
+   "c6_reconciliation": [
+    [
+     "A0001-operating",
+     "2026-08-06",
+     "in books, missing from bank: A0001-split-577-tax-4107"
+    ],
+    [
+     "A0001-operating",
+     "2026-08-20",
+     "in books, missing from bank: A0001-split-591-tax-4200"
+    ]
+   ]
+  },
+  "gate": "G1",
+  "ledger_digest": "4c48aa8f6993353c",
+  "passed": false,
+  "receipt_id": "c36ce120647285e9f8f79aada54667b0ff4c8e0ac4a76bc3402a2f91b7c7a69c",
+  "violation_counts": {
+   "c1_continuity": 6,
+   "c2_freshness": 0,
+   "c3_completeness": 0,
+   "c4_duplicates": 0,
+   "c5_pending": 0,
+   "c6_reconciliation": 2,
+   "c7_sanity": 0,
+   "c8_payer_profile": 0
+  }
+ },
+ "f15_stale_accounting_sync": {
+  "advisory": [
+   "c8_payer_profile"
+  ],
+  "as_of": "2026-08-29 06:00:00",
+  "business_id": "A0001",
+  "code_version": "716a63070ab89cba",
+  "first_violations": {
+   "c2_freshness": [
+    [
+     "accounting_sync",
+     "2026-08-25",
+     "last sync 2026-08-25 00:00:00 older than 50h"
+    ]
+   ]
+  },
+  "gate": "G1",
+  "ledger_digest": "7b7dc65e01144137",
+  "passed": false,
+  "receipt_id": "319625835720e8a32f46be9d933ea4505d13ff7b1a18ac607daadce022960983",
+  "violation_counts": {
+   "c1_continuity": 0,
+   "c2_freshness": 1,
+   "c3_completeness": 0,
+   "c4_duplicates": 0,
+   "c5_pending": 0,
+   "c6_reconciliation": 0,
+   "c7_sanity": 0,
+   "c8_payer_profile": 0
+  }
+ },
+ "f16_offsetting_errors": {
+  "advisory": [
+   "c8_payer_profile"
+  ],
+  "as_of": "2026-08-29 06:00:00",
+  "business_id": "A0001",
+  "code_version": "716a63070ab89cba",
+  "first_violations": {
+   "c3_completeness": [
+    [
+     "A0001-operating",
+     "2026-06-01",
+     "expected vendor_00 ~60259 around 2026-06-01 not found"
+    ],
+    [
+     "A0001-operating",
+     "2026-06-11",
+     "expected vendor_01 ~168745 around 2026-06-11 not found"
+    ],
+    [
+     "A0001-operating",
+     "2026-08-10",
+     "expected vendor_01 ~168745 around 2026-08-10 not found"
+    ]
+   ],
+   "c6_reconciliation": [
+    [
+     "A0001-operating",
+     "2026-08-10",
+     "amount differs: bank -159255 vs books -8280"
+    ],
+    [
+     "A0001-operating",
+     "2026-08-10",
+     "amount differs: bank -8280 vs books -159255"
+    ]
+   ]
+  },
+  "gate": "G1",
+  "ledger_digest": "9987885beb842ffb",
+  "passed": false,
+  "receipt_id": "8316800e5c95a16a85ce1b1d7f05367c8e3558e1f8b56353b7b953da406ae4b7",
+  "violation_counts": {
+   "c1_continuity": 0,
+   "c2_freshness": 0,
+   "c3_completeness": 3,
+   "c4_duplicates": 0,
+   "c5_pending": 0,
+   "c6_reconciliation": 2,
+   "c7_sanity": 0,
+   "c8_payer_profile": 0
+  }
+ },
+ "f17_mislabelled_counterparty": {
+  "advisory": [
+   "c8_payer_profile"
+  ],
+  "as_of": "2026-08-29 06:00:00",
+  "business_id": "A0001",
+  "code_version": "716a63070ab89cba",
+  "first_violations": {},
+  "gate": "G1",
+  "ledger_digest": "21966e01283c92bd",
+  "passed": true,
+  "receipt_id": "f92f818e6f55e4de4eb8d0d872e99ebfabbbe75d535ddeb274f1b77b00a66868",
+  "violation_counts": {
+   "c1_continuity": 0,
+   "c2_freshness": 0,
+   "c3_completeness": 0,
+   "c4_duplicates": 0,
+   "c5_pending": 0,
+   "c6_reconciliation": 0,
+   "c7_sanity": 0,
+   "c8_payer_profile": 0
+  }
+ },
+ "f18_swapped_payer": {
+  "advisory": [
+   "c8_payer_profile"
+  ],
+  "as_of": "2026-08-29 06:00:00",
+  "business_id": "A0001",
+  "code_version": "716a63070ab89cba",
+  "first_violations": {},
+  "gate": "G1",
+  "ledger_digest": "2d1052caf5306897",
+  "passed": true,
+  "receipt_id": "7c4d8bd047d4e2c481dd9c09c638ea7b9df1cffcb8eeb43618599d0b0e3542f7",
+  "violation_counts": {
+   "c1_continuity": 0,
+   "c2_freshness": 0,
+   "c3_completeness": 0,
+   "c4_duplicates": 0,
+   "c5_pending": 0,
+   "c6_reconciliation": 0,
+   "c7_sanity": 0,
+   "c8_payer_profile": 0
+  }
+ }
+}

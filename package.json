@@ -1,0 +1,7 @@
+{
+  "name": "cashgate-site",
+  "private": true,
+  "type": "module",
+  "scripts": { "parity": "node tests/parity/parity.mjs" },
+  "devDependencies": { "@duckdb/duckdb-wasm": "1.32.0", "web-worker": "1.2.0" }
+}

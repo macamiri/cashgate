@@ -1,0 +1,48 @@
+{
+ "businesses": [
+  {
+   "id": "A0001",
+   "buffer_days": 4.6,
+   "industry": "restaurant",
+   "tables": [
+    "meta",
+    "accounts",
+    "transactions",
+    "daily_balances",
+    "recurring_series",
+    "feeds",
+    "acct_sync"
+   ]
+  }
+ ],
+ "checks": [
+  "c1_continuity.sql",
+  "c2_freshness.sql",
+  "c3_completeness.sql",
+  "c4_duplicates.sql",
+  "c5_pending.sql",
+  "c6_reconciliation.sql",
+  "c7_sanity.sql",
+  "c8_payer_profile.sql"
+ ],
+ "faults": [
+  "f01_dropped_transactions.sql",
+  "f02_duplicate_import.sql",
+  "f03_stale_feed.sql",
+  "f04_stale_pending.sql",
+  "f05_sync_amount_mismatch.sql",
+  "f06_sync_missing.sql",
+  "f07_sign_flip.sql",
+  "f08_unit_error.sql",
+  "f09_balance_drift.sql",
+  "f10_missing_recurring.sql",
+  "f11_partial_day.sql",
+  "f12_future_dated.sql",
+  "f13_cross_feed_duplicate.sql",
+  "f14_misrouted_account.sql",
+  "f15_stale_accounting_sync.sql",
+  "f16_offsetting_errors.sql",
+  "f17_mislabelled_counterparty.sql",
+  "f18_swapped_payer.sql"
+ ]
+}

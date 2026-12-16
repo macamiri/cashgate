@@ -1,0 +1,36 @@
+{
+  "results": [
+    {
+      "alpha": 0.02,
+      "delta": 0.1,
+      "n_calibration_businesses": 600,
+      "repeats": 1000,
+      "max_certifiable_empirical_risk": 0.009046208241205665,
+      "oracle_lambda": 0.1,
+      "oracle_let_through_share": 0.8368059615384649,
+      "draws_with_nothing_certified": 0,
+      "median_lambda_hat": 0.4,
+      "median_let_through_share": 0.7803482692307667,
+      "violation_rate": 0.0,
+      "violation_rate_ok": true,
+      "naive_control_violation_rate": 0.259,
+      "naive_control_breaks": true
+    },
+    {
+      "alpha": 0.05,
+      "delta": 0.1,
+      "n_calibration_businesses": 600,
+      "repeats": 1000,
+      "max_certifiable_empirical_risk": 0.03333333333333333,
+      "oracle_lambda": -0.4,
+      "oracle_let_through_share": 0.9071442307692534,
+      "draws_with_nothing_certified": 0,
+      "median_lambda_hat": -0.15,
+      "median_let_through_share": 0.87558980769232,
+      "violation_rate": 0.0,
+      "violation_rate_ok": true,
+      "naive_control_violation_rate": 0.2,
+      "naive_control_breaks": true
+    }
+  ]
+}

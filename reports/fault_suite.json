@@ -1,0 +1,543 @@
+{
+  "businesses_used": 59,
+  "excluded_clean_ledger_failed_g1": 1,
+  "clean_ledgers_total": 60,
+  "clean_fail_by_check": {
+    "c3_completeness": 1
+  },
+  "clean_fail_details": [
+    "A0027: expected vendor_00 ~35954 around 2026-10-11 not found"
+  ],
+  "overall_recall": 0.948093220338983,
+  "gate_verdict": "OK",
+  "gate_recall_excl_c8": 0.9717514124293786,
+  "canary_always_pass_recall": 0.0,
+  "canary_verdict": "BROKEN",
+  "canary_caught": true,
+  "false_alarm_rate": {
+    "b01_large_invoice": 0.0,
+    "b02_new_vendor": 0.0,
+    "b03_recurring_two_days_late": 0.0,
+    "b04_pending_today": 0.0
+  },
+  "advisory_flag_rate_on_benign": {
+    "b01_large_invoice": 0.1016949152542373,
+    "b02_new_vendor": 0.0,
+    "b03_recurring_two_days_late": 0.0,
+    "b04_pending_today": 0.0
+  },
+  "by_fault": [
+    {
+      "fault": "f01_dropped_transactions",
+      "severity": 1,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f01_dropped_transactions",
+      "severity": 3,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f01_dropped_transactions",
+      "severity": 10,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f02_duplicate_import",
+      "severity": 1,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f02_duplicate_import",
+      "severity": 3,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f02_duplicate_import",
+      "severity": 10,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f03_stale_feed",
+      "severity": 1,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 0.0,
+      "gate_closed_strict": 0.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 0.0
+    },
+    {
+      "fault": "f03_stale_feed",
+      "severity": 3,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f03_stale_feed",
+      "severity": 10,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f04_stale_pending",
+      "severity": 1,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f04_stale_pending",
+      "severity": 3,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f04_stale_pending",
+      "severity": 10,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f05_sync_amount_mismatch",
+      "severity": 1,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 0.9491525423728814,
+      "gate_closed_strict": 0.9491525423728814,
+      "advisory_only": 0.0,
+      "intended_check_fired": 0.9491525423728814
+    },
+    {
+      "fault": "f05_sync_amount_mismatch",
+      "severity": 3,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f05_sync_amount_mismatch",
+      "severity": 10,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f06_sync_missing",
+      "severity": 1,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 0.9491525423728814,
+      "gate_closed_strict": 0.9491525423728814,
+      "advisory_only": 0.0,
+      "intended_check_fired": 0.9491525423728814
+    },
+    {
+      "fault": "f06_sync_missing",
+      "severity": 3,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f06_sync_missing",
+      "severity": 10,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f07_sign_flip",
+      "severity": 1,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f07_sign_flip",
+      "severity": 3,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f07_sign_flip",
+      "severity": 10,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f08_unit_error",
+      "severity": 1,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 0.711864406779661
+    },
+    {
+      "fault": "f08_unit_error",
+      "severity": 3,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 0.9830508474576272
+    },
+    {
+      "fault": "f08_unit_error",
+      "severity": 10,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f09_balance_drift",
+      "severity": 1,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f09_balance_drift",
+      "severity": 3,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f09_balance_drift",
+      "severity": 10,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f10_missing_recurring",
+      "severity": 1,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 0.864406779661017,
+      "gate_closed_strict": 0.864406779661017,
+      "advisory_only": 0.0,
+      "intended_check_fired": 0.864406779661017
+    },
+    {
+      "fault": "f10_missing_recurring",
+      "severity": 3,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 0.9661016949152542,
+      "gate_closed_strict": 0.9661016949152542,
+      "advisory_only": 0.0,
+      "intended_check_fired": 0.9661016949152542
+    },
+    {
+      "fault": "f10_missing_recurring",
+      "severity": 10,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f11_partial_day",
+      "severity": 1,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f11_partial_day",
+      "severity": 3,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f11_partial_day",
+      "severity": 10,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f12_future_dated",
+      "severity": 1,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f12_future_dated",
+      "severity": 3,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f12_future_dated",
+      "severity": 10,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f13_cross_feed_duplicate",
+      "severity": 1,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f13_cross_feed_duplicate",
+      "severity": 3,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f13_cross_feed_duplicate",
+      "severity": 10,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f14_misrouted_account",
+      "severity": 1,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f14_misrouted_account",
+      "severity": 3,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f14_misrouted_account",
+      "severity": 10,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f15_stale_accounting_sync",
+      "severity": 1,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f15_stale_accounting_sync",
+      "severity": 3,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f15_stale_accounting_sync",
+      "severity": 10,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 1.0,
+      "gate_closed_strict": 1.0,
+      "advisory_only": 0.0,
+      "intended_check_fired": 1.0
+    },
+    {
+      "fault": "f18_swapped_payer",
+      "severity": 1,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 0.423728813559322,
+      "gate_closed_strict": 0.06779661016949153,
+      "advisory_only": 0.3559322033898305,
+      "intended_check_fired": 0.423728813559322
+    },
+    {
+      "fault": "f18_swapped_payer",
+      "severity": 3,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 0.5932203389830508,
+      "gate_closed_strict": 0.2033898305084746,
+      "advisory_only": 0.3898305084745763,
+      "intended_check_fired": 0.576271186440678
+    },
+    {
+      "fault": "f18_swapped_payer",
+      "severity": 10,
+      "n": 59,
+      "not_applicable": 0,
+      "gate_closed": 0.7627118644067796,
+      "gate_closed_strict": 0.2542372881355932,
+      "advisory_only": 0.5084745762711864,
+      "intended_check_fired": 0.711864406779661
+    }
+  ],
+  "blind_spot_probes": [
+    {
+      "fault": "f16_offsetting_errors",
+      "severity": 1,
+      "gate_closed": 0.5084745762711864
+    },
+    {
+      "fault": "f16_offsetting_errors",
+      "severity": 3,
+      "gate_closed": 0.7627118644067796
+    },
+    {
+      "fault": "f16_offsetting_errors",
+      "severity": 10,
+      "gate_closed": 0.9830508474576272
+    },
+    {
+      "fault": "f17_mislabelled_counterparty",
+      "severity": 1,
+      "gate_closed": 0.0
+    },
+    {
+      "fault": "f17_mislabelled_counterparty",
+      "severity": 3,
+      "gate_closed": 0.0
+    },
+    {
+      "fault": "f17_mislabelled_counterparty",
+      "severity": 10,
+      "gate_closed": 0.0
+    }
+  ]
+}
