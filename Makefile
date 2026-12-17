@@ -1,6 +1,6 @@
 PY := .venv/bin/python
 
-.PHONY: all test parity c8 faults ltt calibration certify sensitivity learned segments monitor site docs clean
+.PHONY: all test parity c8 faults ltt calibration certify sensitivity learned segments monitor site docs screenshots clean
 
 all: test c8 faults ltt calibration certify sensitivity learned segments monitor site docs
 
@@ -47,6 +47,10 @@ site:
 
 docs:
 	$(PY) scripts/render_docs.py
+
+# README images; serves site/ on :8765 and needs Chrome (set CHROME to its path if not on macOS)
+screenshots:
+	python3 -m http.server 8765 -d site >/dev/null 2>&1 & pid=$$!; sleep 1; node scripts/screenshots.mjs; kill $$pid
 
 parity:
 	node tests/parity/parity.mjs
