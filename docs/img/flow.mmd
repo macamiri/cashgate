@@ -1,0 +1,8 @@
+flowchart LR
+    L[("business ledger")] --> G1{"G1 · data checks<br/>7 SQL checks + receipt"}
+    G1 -- fails --> H["hold the split<br/>tell the owner why"]
+    G1 -- passes --> G2["G2 · 14 day forecast<br/>lowest balance, simulated paths<br/>+ delayed quantile tracker"]
+    G2 --> G3{"G3 · certified threshold<br/>Learn then Test"}
+    G3 -- "a route clears" --> R["let all · half · hold<br/>the most that clears"]
+    G3 -- "none clears" --> H
+    R --> M["harm monitor<br/>betting test, alarm at any time"]

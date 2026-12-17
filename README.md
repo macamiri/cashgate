@@ -47,23 +47,20 @@ The certified threshold does most of the work: a point forecast behind the same 
 
 ## How it works
 
-```mermaid
-flowchart LR
-    L[("business ledger")] --> G1{"G1 · data checks<br/>7 SQL checks + receipt"}
-    G1 -- fails --> H["hold the split<br/>tell the owner why"]
-    G1 -- passes --> G2["G2 · 14 day forecast<br/>lowest balance, simulated paths<br/>+ delayed quantile tracker"]
-    G2 --> G3{"G3 · certified threshold<br/>Learn then Test"}
-    G3 -- "a route clears" --> R["let all · half · hold<br/>the most that clears"]
-    G3 -- "none clears" --> H
-    R --> M["harm monitor<br/>betting test, alarm at any time"]
-```
+<p align="center"><img src="docs/img/flow.png" width="880" alt="Flow: ledger, data checks, 14 day forecast, certified threshold, route, harm monitor; a failed check or no clearing route holds the split and tells the owner"></p>
+<p align="center"><sub>Diagram source: <code>docs/img/flow.mmd</code>.</sub></p>
 
-<table>
-<tr>
-<td width="50%">1 · The data has to pass. Inject a fault in the browser: the same SQL runs in Python and DuckDB WASM, and both engines produce the same receipt to the byte.<br><br><img src="docs/img/gate.png" alt="A duplicate import closes the gate; the receipt matches Python"></td>
-<td width="50%">2 · The forecast has to clear. Each route's simulated lowest balance, its lower bound, and the threshold certified on 600 other businesses.<br><br><img src="docs/img/night.png" alt="One night: lower bounds for let all, half and hold against the threshold"></td>
-</tr>
-</table>
+### 1 · The data has to pass
+
+Inject a fault in the browser: the same SQL runs in Python and DuckDB WASM, and both engines produce the same receipt to the byte.
+
+<p align="center"><img src="docs/img/gate.png" width="880" alt="A duplicate import closes the gate; the receipt matches Python"></p>
+
+### 2 · The forecast has to clear
+
+Each route's simulated lowest balance, its lower bound, and the threshold certified on 600 other businesses. The guard takes the most permissive route that clears.
+
+<p align="center"><img src="docs/img/night.png" width="880" alt="One night: lower bounds for let all, half and hold against the threshold"></p>
 
 <p align="center"><img src="docs/img/year.png" width="880" alt="One simulated business over a year: closing balance under the plain rule and behind cashgate, with declined payments marked"></p>
 <p align="center"><sub>One simulated restaurant over a year. Red marks are declined payments under the plain rule.</sub></p>

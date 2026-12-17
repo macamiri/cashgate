@@ -2,7 +2,7 @@
 // Usage: node scripts/screenshots.mjs [base_url]   (serve site/ first, e.g. python3 -m http.server 8765 -d site)
 // Writes docs/img/*.png. The pages fill every number from site/data, so the images follow `make all`.
 import { spawn } from "node:child_process";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -63,6 +63,18 @@ await shot("#gate .body", "gate.png");
 await shot("#year .body", "year.png");
 await shot("#night .body", "night.png");
 await shot("#fleet .body > figure", "fleet.png");
+
+// The flow diagram: docs/img/flow.mmd drawn by Mermaid in the site's colours.
+const flowPage = join(profile, "flow.html");
+writeFileSync(flowPage, `<!doctype html><meta charset="utf-8"><body style="margin:0;background:#fdfcf7">
+<pre class="mermaid" id="flow" style="display:inline-block;padding:24px">${readFileSync("docs/img/flow.mmd", "utf8")}</pre>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({startOnLoad: true, theme: "base", flowchart: {useMaxWidth: false, padding: 14}, fontFamily: "Helvetica, Arial, sans-serif", themeVariables: {
+  primaryColor: "#eef3e6", primaryBorderColor: "#2f6f4e", primaryTextColor: "#123524", lineColor: "#2f6f4e", fontSize: "17px", edgeLabelBackground: "#fdfcf7"}});</script>`);
+await send("Emulation.setDeviceMetricsOverride", { width: 1500, height: 700, deviceScaleFactor: 2, mobile: false });
+await send("Page.navigate", { url: "file://" + flowPage });
+await waitFor(`!!document.querySelector("#flow svg")`);
+await shot("#flow", "flow.png", 0);
 
 await open("/owner.html");
 await shot("section.block:nth-of-type(2) .wrap", "owner.png");
